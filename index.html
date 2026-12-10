@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOPAL AI - NEPSE Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1120;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px;background:#111b2e;border-bottom:1px solid #26344c}
+h1{color:#42d6a4;margin:0}
+header p{color:#9aabc2;margin-bottom:0}
+main{padding:18px;max-width:700px;margin:auto}
+.card{background:#142139;border:1px solid #293a55;border-radius:15px;padding:18px;margin:15px 0}
+.label{color:#9aabc2;font-size:13px}
+.value{font-size:25px;font-weight:bold;margin-top:8px}
+.green{color:#42d6a4}
+.orange{color:#ffb45c}
+button{background:#42d6a4;color:#08131a;border:0;padding:13px;border-radius:9px;font-weight:bold}
+input{background:#0b1120;color:white;border:1px solid #394b65;padding:13px;border-radius:9px;width:100%;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+h2{font-size:18px}
+small{color:#9aabc2}
+</style>
+</head>
+<body>
+<header>
+<h1> GOPAL AI 🤖</h1>
+<p>Nepal Stock Market Intelligence</p>
+</header>
+<main>
+<div class="card">
+<div class="label">NEPSE MARKET STATUS</div>
+<div class="value orange">Data not connected</div>
+<small>Live market data will appear after a verified source is connected.</small>
+</div>
+<div class="grid">
+<div class="card">
+<div class="label">NEPSE INDEX</div>
+<div class="value">--</div>
+<small>Awaiting data</small>
+</div>
+<div class="card">
+<div class="label">TOTAL TURNOVER</div>
+<div class="value">--</div>
+<small>Awaiting data</small>
+</div>
+</div>
+<div class="card">
+<h2>📊 Stock Analysis</h2>
+<input id="symbol" placeholder="Enter NEPSE symbol e.g. NABIL">
+<button onclick="analyze()">Analyze Stock</button>
+<p id="result">Enter a company symbol to begin.</p>
+</div>
+<div class="card">
+<h2>🤖 GOPAL AI Assistant</h2>
+<input id="question" placeholder="Ask your trading question...">
+<button onclick="ask()">Ask GOPAL AI</button>
+<p id="answer">Your assistant is ready for setup.</p>
+</div>
+<div class="card">
+<h2>⚠️ Important</h2>
+<small>This is an initial demo interface. No live prices, AI analysis or trading signals are connected yet. Never make trading decisions using demo data.</small>
+</div>
+</main>
+<script>
+function analyze(){
+let s=document.getElementById('symbol').value.trim().toUpperCase();
+document.getElementById('result').textContent=s
+? "Stock: "+s+" — Verified market data source not connected yet."
+: "Please enter a stock symbol.";
+}
+function ask(){
+let q=document.getElementById('question').value.trim();
+document.getElementById('answer').textContent=q
+? "Your question: "+q+" — AI service will be connected in a later step."
+: "Please enter a question.";
+}
+</script>
+</body>
+</html>
