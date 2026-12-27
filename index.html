@@ -385,7 +385,7 @@ body.auth-locked{padding-bottom:0;background:radial-gradient(700px 420px at 50% 
 <p class="small">Google / email profile is saved on the free server. Local profile stays in this browser.</p>
 <div id="profileBox"></div>
 </div>
-<div class="card"><h3>Message (between profiles on this device)</h3><label>To</label><select id="msgTo"></select><div id="msgList" style="margin:10px 0"></div>
+<div class="card"><h3>Message</h3><p class="small" id="msgNote">Log in with Google/email to message people on other phones.</p><label>To</label><select id="msgTo"></select> <button type="button" class="secondary" id="msgRefresh">Refresh people</button><div id="msgList" style="margin:10px 0"></div>
 <div class="row"><div><input id="msgText" maxlength="500" placeholder="Write a message"></div><button type="button" id="msgSend">Send</button></div>
 <p class="small">Contact: <a href="mailto:gtownoffcial@gmail.com">gtownoffcial@gmail.com</a></p></div></section>
 </main>
@@ -751,18 +751,18 @@ async function loadMarket(){const e=$("marketEmpty");
    marketRows.sort((a,b)=>a.symbol.localeCompare(b.symbol));renderMarket();fillListed();
    try{localStorage.setItem("gt_listed_v1",JSON.stringify({at:Date.now(),rows:marketRows}));}catch(err){}}
  }catch(err){}})();
- const urls=["https://samirwagle.github.io/Nepse-All-Scraper/docs/api/latest.json","https://www.nepalstock.com.np/api/nots/securityDailyTradeStat/58","https://nepse-data-api.herokuapp.com/data/todaysprice"];
- for(const u of urls){try{const r=await fetchT(u,10000);if(!r.ok)continue;const j=await r.json();
+ const urls=["https://omitnomis.github.io/ShareSansarScraper/api/latest.json","https://samirwagle.github.io/Nepse-All-Scraper/docs/api/latest.json","https://www.nepalstock.com.np/api/nots/securityDailyTradeStat/58"];
+ for(const u of urls){for(const uu of [u,"https://api.allorigins.win/raw?url="+encodeURIComponent(u)]){try{const r=await fetchT(uu,10000);if(!r.ok)continue;const j=await r.json();
   let rows=[];
   if(j&&!Array.isArray(j)&&!j.content&&!j.data){rows=Object.entries(j).map(([symbol,x])=>({symbol,name:names[symbol]||"",ltp:parseFloat(x.ltp)||NaN,change:parseFloat(x.percent_change)||NaN,date:x.date||""}));}
-  else{const arr=Array.isArray(j)?j:(j.content||j.data||[]);
-   rows=arr.map(x=>({symbol:x.symbol||x.security?.symbol||"",name:x.securityName||x.companyName||x.security?.securityName||names[x.symbol]||"",ltp:parseFloat(x.lastTradedPrice||x.ltp||x.closePrice)||NaN,change:parseFloat(x.percentageChange||x.percentChange)||NaN})).filter(x=>x.symbol);}
+  else{const arr=Array.isArray(j)?j:(j.rows||j.content||j.data||[]);
+   rows=arr.map(x=>({symbol:(x.symbol||x.security?.symbol||"").toUpperCase(),name:x.securityName||x.companyName||x.name||x.security?.securityName||names[x.symbol]||"",ltp:parseFloat(x.lastTradedPrice??x.ltp??x.closePrice??x.close)||NaN,change:parseFloat(x.percentageChange??x.percentChange??x.percent_change??x.changePercent??x.change)||NaN,date:x.date||j.date||""})).filter(x=>x.symbol);}
   Object.keys(names).forEach(sym=>{if(!rows.some(r=>r.symbol===sym))rows.push({symbol:sym,name:names[sym],ltp:NaN,change:NaN});});
   rows.sort((a,b)=>a.symbol.localeCompare(b.symbol));
   if(rows.length){marketRows=rows;marketPage=1;renderMarket();fillListed();showDemoSuggest();
    try{localStorage.setItem("gt_listed_v1",JSON.stringify({at:Date.now(),rows}));}catch(err){}
    const dated=rows.map(r=>r.date).filter(Boolean).sort().pop();
-   e.innerHTML="Listed shares loaded: "+rows.length+" companies"+(dated?" · price date "+dated:"")+". Not live — check in TMS/MeroShare.";return;}}catch(err){}}
+   e.innerHTML="Listed shares loaded: "+rows.length+" companies"+(dated?" · price date "+dated:"")+". Free end-of-day data, not live — check in TMS/MeroShare.";return;}}catch(err){}}}
  await namesPromise;
  if(Object.keys(names).length){marketRows=Object.entries(names).map(([symbol,name])=>({symbol,name,ltp:NaN,change:NaN})).sort((a,b)=>a.symbol.localeCompare(b.symbol));
   marketPage=1;renderMarket();fillListed();showDemoSuggest();
@@ -832,11 +832,10 @@ function renderProfile(){const cur=profiles.find(p=>p.id===curId);
   +'<p class="small" id="profileNote" style="margin-top:10px"></p>';
   $("profileSaveBtn").onclick=saveProfileEdit;
  }
- const lo=$("logoutBtn");if(lo)lo.onclick=async()=>{try{if(fbState)await fbState.signOut(fbState.auth);}catch(e){}showAuth();toast("Logged out.");};
+ const lo=$("logoutBtn");if(lo)lo.onclick=async()=>{msgUnsubs.forEach(u=>{try{u();}catch(e){}});msgUnsubs=[];serverMsgs=[];try{if(fbState)await fbState.signOut(fbState.auth);}catch(e){}showAuth();toast("Logged out.");};
  const pk=$("passkeySetupBtn");if(pk)pk.onclick=setupPasskey;
  const rc=$("recoveryNewBtn");if(rc)rc.onclick=async()=>{const c=profiles.find(x=>x.id===curId);if(!c)return;const code=makeRecovery();c.recovery=await hashPass(code);saveP();$("profileNote").innerHTML="New recovery code (save it now, shown once): <b>"+code+"</b>";};
- $("msgTo").innerHTML=profiles.filter(p=>p.id!==curId&&permOf(p).messages).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' @'+esc(p.id)+'</option>').join("")||'<option value="">No other profile</option>';
- renderMsgs();}
+ renderMsgPeople();}
 async function askNotifPermission(){try{if("Notification" in window&&Notification.permission==="default")await Notification.requestPermission();}catch(e){}}
 async function idTakenOnServer(id,myUid){try{const fb=fbState;if(!fb||!myUid)return false;
  const q=fb.query(fb.collection(fb.db,"profiles"),fb.where("id","==",id),fb.limit(5));
@@ -856,11 +855,50 @@ async function saveProfileEdit(){const cur=profiles.find(p=>p.id===curId);if(!cu
   {uid:cur.firebaseUid,name:cur.name,id:cur.id,bio:cur.bio,photo:cur.photo||"",email:cur.contact,
    permissions:cur.permissions,setupDone:true,updatedAt:fb.serverTimestamp()},{merge:true});}catch(e){}
  enterApp(id);toast("Profile saved: @"+id);}
-function renderMsgs(){const to=$("msgTo").value;const list=msgs.filter(m=>(m.from===curId&&m.to===to)||(m.from===to&&m.to===curId));
- $("msgList").innerHTML=list.map(m=>'<div class="msg'+(m.from===curId?' me':'')+'">'+esc(m.text)+'</div>').join("")||'<p class="small">No messages yet.</p>';}
+/* Cross-device message via Firestore (free server); local fallback on this device. */
+let serverPeople=[],serverMsgs=[],msgUnsubs=[],msgServerOK=false;
+function curProfile(){return profiles.find(p=>p.id===curId);}
+function msgNote(t){const n=$("msgNote");if(n)n.textContent=t;}
+async function renderMsgPeople(){
+ const cur=curProfile();const sel=$("msgTo");const keep=sel.value;
+ if(cur&&cur.firebaseUid){
+  msgNote("Loading people from the free server…");
+  try{const fb=await fbInit();
+   const snap=await fb.getDocs(fb.query(fb.collection(fb.db,"profiles"),fb.limit(100)));
+   serverPeople=[];snap.forEach(d=>{const x=d.data();if(d.id!==cur.firebaseUid&&x.setupDone&&(!x.permissions||x.permissions.messages!==false)&&(!x.permissions||x.permissions.public!==false))serverPeople.push({uid:d.id,name:x.name||"User",id:x.id||""});});
+   msgServerOK=true;msgNote(serverPeople.length?"Message works across phones (free server).":"No other user yet. Ask a friend to log in and create a profile.");
+   sel.innerHTML=serverPeople.map(p=>'<option value="srv:'+esc(p.uid)+'">'+esc(p.name)+(p.id?" @"+esc(p.id):"")+'</option>').join("")||'<option value="">No other user yet</option>';
+   if(keep)sel.value=keep;
+   listenServerMsgs();renderMsgs();return;
+  }catch(e){msgServerOK=false;msgNote("Server message could not load yet (setup/rules pending). Local message on this device only.");}
+ }else msgNote("Log in with Google/email to message people on other phones. Local profiles message on this device only.");
+ sel.innerHTML=profiles.filter(p=>p.id!==curId&&permOf(p).messages).map(p=>'<option value="loc:'+esc(p.id)+'">'+esc(p.name)+' @'+esc(p.id)+'</option>').join("")||'<option value="">No other profile</option>';
+ if(keep)sel.value=keep;renderMsgs();}
+function listenServerMsgs(){const cur=curProfile();if(!cur||!cur.firebaseUid||!fbState)return;
+ msgUnsubs.forEach(u=>{try{u();}catch(e){}});msgUnsubs=[];const fb=fbState;const bag={};
+ const upd=()=>{serverMsgs=Object.values(bag).sort((a,b)=>(a.at||0)-(b.at||0));renderMsgs();};
+ [["from",cur.firebaseUid],["to",cur.firebaseUid]].forEach(([f,v])=>{
+  try{msgUnsubs.push(fb.onSnapshot(fb.query(fb.collection(fb.db,"messages"),fb.where(f,"==",v),fb.limit(200)),
+   snap=>{snap.forEach(d=>{const x=d.data();bag[d.id]={fromUid:x.from,toUid:x.to,text:x.text||"",at:x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():(x.at||0)};});upd();},
+   ()=>{msgNote("Server message could not load yet (setup/rules pending).");}));}catch(e){}});}
+function renderMsgs(){const to=$("msgTo").value;const cur=curProfile();let list=[];
+ if(to.startsWith("srv:")&&cur){const uid=to.slice(4);
+  list=serverMsgs.filter(m=>(m.fromUid===cur.firebaseUid&&m.toUid===uid)||(m.fromUid===uid&&m.toUid===cur.firebaseUid))
+   .map(m=>({text:m.text,me:m.fromUid===cur.firebaseUid}));}
+ else{const lid=to.startsWith("loc:")?to.slice(4):to;
+  list=msgs.filter(m=>(m.from===curId&&m.to===lid)||(m.from===lid&&m.to===curId)).map(m=>({text:m.text,me:m.from===curId}));}
+ $("msgList").innerHTML=list.map(m=>'<div class="msg'+(m.me?' me':'')+'">'+esc(m.text)+'</div>').join("")||'<p class="small">No messages yet.</p>';}
 $("msgTo").onchange=renderMsgs;
-$("msgSend").onclick=()=>{const to=$("msgTo").value,t=$("msgText").value.trim();if(!curId)return toast("Please log in first.");if(!to)return toast("No other profile.");if(!t)return;
- msgs.push({from:curId,to,text:t,at:Date.now()});$("msgText").value="";saveP();renderMsgs();};
+$("msgRefresh").onclick=()=>renderMsgPeople();
+$("msgSend").onclick=async()=>{const to=$("msgTo").value,t=$("msgText").value.trim();const cur=curProfile();
+ if(!curId||!cur)return toast("Please log in first.");if(!to)return toast("No other user yet.");if(!t)return;
+ if(to.startsWith("srv:")){const uid=to.slice(4);const person=serverPeople.find(p=>p.uid===uid);
+  try{const fb=await fbInit();
+   await fb.addDoc(fb.collection(fb.db,"messages"),{from:cur.firebaseUid,to:uid,fromId:cur.id,toId:person?person.id:"",text:t.slice(0,500),at:Date.now(),createdAt:fb.serverTimestamp()});
+   $("msgText").value="";toast("Message sent.");return;
+  }catch(e){return toast("Message could not send — server setup/rules pending.");}}
+ const lid=to.startsWith("loc:")?to.slice(4):to;
+ msgs.push({from:curId,to:lid,text:t,at:Date.now()});$("msgText").value="";saveP();renderMsgs();};
 
 /* Firebase free server (Google / Email login) + local account fallback.
    Paste the web config from Firebase console > Project settings > Your apps > Web.
@@ -875,7 +913,9 @@ function fbErr(e){const c=(e&&e.code)||"";
  if(c.includes("invalid-email"))return "Enter a correct email address.";
  if(c.includes("popup-closed")||c.includes("cancelled"))return "Login was cancelled.";
  if(c.includes("unauthorized-domain"))return "This website domain is not allowed yet in Firebase Auth settings.";
- if(c.includes("operation-not-allowed"))return "This login is not turned on yet in Firebase console.";
+ if(c.includes("operation-not-allowed"))return "This login is not turned on yet. Facebook login needs a Meta app connected in Firebase — use Google or email for now.";
+ if(c.includes("account-exists-with-different-credential"))return "This email already uses another login. Log in with Google/email first.";
+ if(c.includes("permission-denied"))return "Server permission denied — Firestore rules setup is pending.";
  if(c.includes("network"))return "Network problem — check internet and try again.";
  return "Login failed. Please try again."+(c?" ("+c+")":"");}
 async function fbInit(){
@@ -958,7 +998,7 @@ async function socialLogin(kind){
  authErr("Opening "+kind+" login…");
  try{const fb=await fbInit();
   const provider=kind==="Google"?new fb.GoogleAuthProvider():new fb.FacebookAuthProvider();
-  if(kind==="Facebook")provider.addScope("email");
+  if(kind==="Facebook"){provider.addScope("email");provider.addScope("public_profile");provider.setCustomParameters({display:"popup"});}
   /* Popup first on every device: redirect login loses the result when the
      site domain (github.io) differs from the Firebase auth domain. */
   try{const res=await fb.signInWithPopup(fb.auth,provider);
