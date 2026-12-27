@@ -227,7 +227,7 @@ body.auth-locked{padding-bottom:0;background:radial-gradient(700px 420px at 50% 
       <div class="row" style="margin:10px 0"><button type="button" id="marketReload">Load free EOD data</button></div><label for="marketCsv">Import CSV (columns: symbol,name,ltp,change)</label>
       <input type="file" id="marketCsv" accept=".csv,text/csv">
       <label for="marketSearch">Search symbol / name</label>
-      <input id="marketSearch" type="search" placeholder="e.g. NABIL" autocomplete="off">
+      <input id="marketSearch" type="search" placeholder="e.g. NABIL or Nabil Bank" autocomplete="off" list="listedShares"><datalist id="listedShares"></datalist>
       <div class="tablewrap" style="margin-top:12px">
         <table><thead><tr><th>Symbol</th><th>Name</th><th>LTP</th><th>Change %</th></tr></thead><tbody id="marketBody"></tbody></table>
       </div>
@@ -273,20 +273,20 @@ body.auth-locked{padding-bottom:0;background:radial-gradient(700px 420px at 50% 
 
   <!-- WATCH -->
   <section class="tab" id="tab-watch"><div class="card"><h2>Watchlist ★</h2><p class="small">Saved in this browser only. You enter the price yourself — it is not live.</p>
-  <div class="row"><div><label>Symbol</label><input id="wSymbol" maxlength="12" placeholder="NABIL"></div><div><label>Note / target</label><input id="wNote" maxlength="60" placeholder="Buy near 500"></div></div>
+  <div class="row"><div><label>Symbol</label><input id="wSymbol" maxlength="12" list="listedShares" autocomplete="off" placeholder="NABIL"></div><div><label>Note / target</label><input id="wNote" maxlength="60" placeholder="Buy near 500"></div></div>
   <div class="row" style="margin-top:10px"><button type="button" id="wAdd">+ Add</button></div>
   <div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Symbol</th><th>Note</th><th></th></tr></thead><tbody id="watchBody"></tbody></table></div>
   <div class="empty" id="watchEmpty">Watchlist is empty.</div></div></section>
   <!-- PLAN -->
   <section class="tab" id="tab-plan"><div class="card"><h2>Trade Plan & Diary</h2><p class="small">Plan first, trade later. Saved in this browser only.</p>
-  <div class="row"><div><label>Symbol</label><input id="pSymbol" maxlength="12"></div><div><label>Entry</label><input id="pEntry" type="number" step="0.01"></div><div><label>Stop-loss</label><input id="pStop" type="number" step="0.01"></div><div><label>Target</label><input id="pTarget" type="number" step="0.01"></div></div>
+  <div class="row"><div><label>Symbol</label><input id="pSymbol" maxlength="12" list="listedShares" autocomplete="off"></div><div><label>Entry</label><input id="pEntry" type="number" step="0.01"></div><div><label>Stop-loss</label><input id="pStop" type="number" step="0.01"></div><div><label>Target</label><input id="pTarget" type="number" step="0.01"></div></div>
   <label>Reason / lesson</label><textarea id="pNote" rows="2" maxlength="300"></textarea>
   <div class="result" id="planResult">Enter entry, stop-loss and target.</div>
   <div class="row" style="margin-top:10px"><button type="button" id="pSave">Save plan</button></div>
   <div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Date</th><th>Symbol</th><th>Entry</th><th>SL</th><th>Target</th><th>Note</th><th></th></tr></thead><tbody id="planBody"></tbody></table></div>
   <div class="empty" id="planEmpty">No plan yet.</div></div>
   <div class="card"><h3>Price alert (local note)</h3><p class="small">No alert arrives when this page is closed — this is only a note, no fake push.</p>
-  <div class="row"><div><label>Symbol</label><input id="aSymbol" maxlength="12"></div><div><label>Alert price</label><input id="aPrice" type="number" step="0.01"></div></div>
+  <div class="row"><div><label>Symbol</label><input id="aSymbol" maxlength="12" list="listedShares" autocomplete="off"></div><div><label>Alert price</label><input id="aPrice" type="number" step="0.01"></div></div>
   <div class="row" style="margin-top:10px"><button type="button" class="secondary" id="aAdd">Save alert note</button></div><div id="alertList"></div></div></section>
   <!-- DEMO -->
   <section class="tab" id="tab-demo">
@@ -299,7 +299,7 @@ body.auth-locked{padding-bottom:0;background:radial-gradient(700px 420px at 50% 
     <div class="card" style="margin-top:14px">
       <h2>Buy / Sell (demo)</h2>
       <div class="row">
-        <div><label for="dSymbol">Symbol</label><input id="dSymbol" placeholder="Enter symbol" maxlength="12" autocomplete="off"></div>
+        <div><label for="dSymbol">Symbol / company name</label><input id="dSymbol" placeholder="Type NABIL or Nabil" maxlength="40" autocomplete="off" list="listedShares"><div id="demoSuggest" class="small" style="margin-top:6px"></div></div>
         <div><label for="dPrice">Price (Rs.)</label><input id="dPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Enter price"></div>
         <div><label for="dQty">Kitta (qty)</label><input id="dQty" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter kitta"></div>
       </div>
@@ -465,7 +465,7 @@ try{
 }catch(e){/* storage blocked: keep in-memory */}
 function saveDemo(){try{localStorage.setItem(DEMO_KEY,JSON.stringify(demo));}catch(e){toast("Browser storage blocked — demo will not persist.");}}
 function demoInputs(){
-  const symbol=$("dSymbol").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);
+  const symbol=$("dSymbol").value.trim().toUpperCase().replace(/[^A-Z0-9/]/g,"").slice(0,12);
   const price=num($("dPrice").value),qty=Math.floor(num($("dQty").value));
   return{symbol,price,qty};
 }
@@ -497,11 +497,12 @@ function renderDemo(){
 }
 function updatePreview(){
   const t=demoInputs(),err=validTrade(t);
-  if(err){$("demoPreview").textContent=err;return;}
+  const co=marketRows.find(r=>r.symbol===t.symbol);const coTxt=co&&co.name?"<b>"+esc(co.symbol)+"</b> — "+esc(co.name)+"<br>":"";
+  if(err){$("demoPreview").innerHTML=coTxt+esc(err);return;}
   const buy=katKut("buy",t.price,t.qty);
   const held=demo.holdings[t.symbol];
   const sell=katKut("sell",t.price,t.qty,held?held.avg:NaN);
-  $("demoPreview").innerHTML="<b>Buy:</b> pay "+fmt(buy.net)+" (kat-kut "+fmt(buy.charges)+")"+
+  $("demoPreview").innerHTML=coTxt+"<b>Buy:</b> pay "+fmt(buy.net)+" (kat-kut "+fmt(buy.charges)+")"+
     "<br><b>Sell:</b> receive "+fmt(sell.net)+" (kat-kut "+fmt(sell.charges)+")"+
     (held?"<br>You hold "+held.qty+" kitta @ avg "+fmt(held.avg):"<br>You do not hold "+esc(t.symbol)+" in demo.");
 }
@@ -719,12 +720,43 @@ async function loadNews(){const box=$("newsList");box.innerHTML='<p class="small
  box.innerHTML=items.map(i=>'<p><a href="'+esc(i.querySelector("link")?.textContent||"#")+'" target="_blank" rel="noopener" style="color:var(--accent2)">'+esc(i.querySelector("title")?.textContent||"")+'</a><br><span class="small">'+esc(i.querySelector("pubDate")?.textContent||"")+'</span></p>').join("");
  }catch(e){box.innerHTML='<div class="empty">Free news did not load right now. No fake news is shown.<br><a href="https://news.google.com/search?q=NEPSE" target="_blank" rel="noopener">See NEPSE on Google News</a></div>';}}
 $("newsReload").onclick=loadNews;loadNews();
-async function loadMarket(){const e=$("marketEmpty");e.innerHTML="Loading free EOD data…";
- const urls=["https://www.nepalstock.com.np/api/nots/securityDailyTradeStat/58","https://nepse-data-api.herokuapp.com/data/todaysprice"];
- for(const u of urls){try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();const arr=Array.isArray(j)?j:(j.content||j.data||[]);
-  const rows=arr.map(x=>({symbol:x.symbol||x.security?.symbol||"",name:x.securityName||x.companyName||x.security?.securityName||"",ltp:parseFloat(x.lastTradedPrice||x.ltp||x.closePrice)||NaN,change:parseFloat(x.percentageChange||x.percentChange)||NaN})).filter(x=>x.symbol);
-  if(rows.length){marketRows=rows;marketPage=1;renderMarket();e.innerHTML="Free EOD data loaded ("+rows.length+" shares). Not live — check in TMS/MeroShare.";return;}}catch(err){}}
- e.innerHTML='The free EOD source did not give data to the browser (CORS/server limit). No fake price is shown.<br><span class="small">Import a CSV to view, and check the real price in TMS/MeroShare.</span>';}
+function fillListed(){const dl=$("listedShares");if(dl)dl.innerHTML=marketRows.map(r=>'<option value="'+esc(r.symbol)+'" label="'+esc(r.name||r.symbol)+'"></option>').join("");}
+function showDemoSuggest(){const box=$("demoSuggest");if(!box)return;const q=$("dSymbol").value.trim().toUpperCase();
+ const rows=marketRows.filter(r=>!q||r.symbol.includes(q)||(r.name||"").toUpperCase().includes(q)).slice(0,8);
+ box.innerHTML=rows.length?rows.map(r=>'<button type="button" class="secondary" data-pick="'+esc(r.symbol)+'" style="display:block;width:100%;text-align:left;margin:4px 0"><b>'+esc(r.symbol)+'</b> — '+esc(r.name||"")+(Number.isFinite(r.ltp)?' · Rs. '+r.ltp:"")+'</button>').join(""):'<span class="small">Listed share loading… type a symbol like NABIL.</span>';
+ box.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{const r=marketRows.find(x=>x.symbol===b.dataset.pick);$("dSymbol").value=b.dataset.pick;if(r&&Number.isFinite(r.ltp))$("dPrice").value=r.ltp;box.innerHTML=r?'<b>'+esc(r.symbol)+'</b> — '+esc(r.name||""):"";updatePreview();});}
+$("dSymbol").addEventListener("input",showDemoSuggest);
+$("dSymbol").addEventListener("focus",showDemoSuggest);
+async function loadMarket(){const e=$("marketEmpty");
+ try{const cached=JSON.parse(localStorage.getItem("gt_listed_v1")||"null");
+  if(cached&&Array.isArray(cached.rows)&&cached.rows.length){marketRows=cached.rows;marketPage=1;renderMarket();fillListed();
+   e.innerHTML="Listed shares: "+marketRows.length+" (saved list). Refreshing… Not live — check in TMS/MeroShare.";}}catch(err){}
+ if(!marketRows.length)e.innerHTML="Loading listed shares…";
+ let names={};
+ try{const pages=[1,2,3,4,5];
+  const htmls=await Promise.all(pages.map(async n=>{try{const u="https://nepsealerts.com/companies"+(n>1?"?page="+n:"");
+   const r=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(u));return r.ok?await r.text():"";}catch(err){return "";}}));
+  htmls.forEach(h=>{if(!h)return;const doc=new DOMParser().parseFromString(h,"text/html");
+   doc.querySelectorAll("table tbody tr, table tr").forEach(tr=>{const c=[...tr.querySelectorAll("td")].map(x=>x.textContent.trim());
+    if(c.length>=2&&/^[A-Z0-9/]{2,12}$/.test(c[0]))names[c[0]]=c[1];});});
+ }catch(err){}
+ const urls=["https://samirwagle.github.io/Nepse-All-Scraper/docs/api/latest.json","https://www.nepalstock.com.np/api/nots/securityDailyTradeStat/58","https://nepse-data-api.herokuapp.com/data/todaysprice"];
+ for(const u of urls){try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();
+  let rows=[];
+  if(j&&!Array.isArray(j)&&!j.content&&!j.data){rows=Object.entries(j).map(([symbol,x])=>({symbol,name:names[symbol]||"",ltp:parseFloat(x.ltp)||NaN,change:parseFloat(x.percent_change)||NaN,date:x.date||""}));}
+  else{const arr=Array.isArray(j)?j:(j.content||j.data||[]);
+   rows=arr.map(x=>({symbol:x.symbol||x.security?.symbol||"",name:x.securityName||x.companyName||x.security?.securityName||names[x.symbol]||"",ltp:parseFloat(x.lastTradedPrice||x.ltp||x.closePrice)||NaN,change:parseFloat(x.percentageChange||x.percentChange)||NaN})).filter(x=>x.symbol);}
+  Object.keys(names).forEach(sym=>{if(!rows.some(r=>r.symbol===sym))rows.push({symbol:sym,name:names[sym],ltp:NaN,change:NaN});});
+  rows.sort((a,b)=>a.symbol.localeCompare(b.symbol));
+  if(rows.length){marketRows=rows;marketPage=1;renderMarket();fillListed();showDemoSuggest();
+   try{localStorage.setItem("gt_listed_v1",JSON.stringify({at:Date.now(),rows}));}catch(err){}
+   const dated=rows.map(r=>r.date).filter(Boolean).sort().pop();
+   e.innerHTML="Listed shares loaded: "+rows.length+" companies"+(dated?" · price date "+dated:"")+". Not live — check in TMS/MeroShare.";return;}}catch(err){}}
+ if(Object.keys(names).length){marketRows=Object.entries(names).map(([symbol,name])=>({symbol,name,ltp:NaN,change:NaN})).sort((a,b)=>a.symbol.localeCompare(b.symbol));
+  marketPage=1;renderMarket();fillListed();showDemoSuggest();
+  try{localStorage.setItem("gt_listed_v1",JSON.stringify({at:Date.now(),rows:marketRows}));}catch(err){}
+  e.innerHTML="Listed shares loaded: "+marketRows.length+" companies. Price did not load — check in TMS/MeroShare.";return;}
+ if(!marketRows.length)e.innerHTML='Listed shares did not load right now. No fake price is shown.<br><span class="small">Tap Load again, or import a CSV. Check the real price in TMS/MeroShare.</span>';}
 $("marketReload").onclick=loadMarket;loadMarket();
 let profiles=[];try{profiles=JSON.parse(localStorage.getItem("gt_profiles")||"[]")}catch(e){}
 let curId="";let msgs=[];try{msgs=JSON.parse(localStorage.getItem("gt_msgs")||"[]")}catch(e){}
