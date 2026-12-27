@@ -685,6 +685,11 @@ $("authTabLogin").onclick=()=>authMode(false);
 $("authTabCreate").onclick=()=>authMode(true);
 $("createBtn").onclick=async()=>{const name=$("caName").value.trim(),contact=$("caContact").value.trim(),id=$("caId").value.trim().toLowerCase().replace(/^@/,"").replace(/[^a-z0-9_.]/g,""),pass=$("caPass").value;
  if(!name||!contact||!id)return authErr("Enter name, number/email and ID.");
+ if(contact.includes("@")&&firebaseConfig.apiKey){if(pass.length<6)return authErr("Email password must be at least 6 characters.");
+  try{const fb=await fbInit();const res=await fb.createUserWithEmailAndPassword(fb.auth,contact,pass);
+   try{await fb.updateProfile(res.user,{displayName:name});}catch(e){}
+   await fbMirror(res.user,name,id);toast("Account created: @"+curId);return;}
+  catch(e){return authErr(fbErr(e));}}
  if(pass.length<4)return authErr("Password must be at least 4 characters.");
  if(profiles.some(p=>p.id===id))return authErr("This ID exists — please log in.");
  if(profiles.some(p=>p.contact.toLowerCase()===contact.toLowerCase()))return authErr("This number/email exists — please log in.");
@@ -693,6 +698,10 @@ $("createBtn").onclick=async()=>{const name=$("caName").value.trim(),contact=$("
  $("recoveryDone").onclick=()=>{$("recoveryBox").style.display="none";enterApp(id);toast("Account created: @"+id);};};
 $("loginBtn").onclick=async()=>{const who=$("loginId").value.trim().toLowerCase().replace(/^@/,""),pass=$("loginPass").value;
  if(!who||!pass)return authErr("Enter your ID and password.");
+ if(who.includes("@")&&firebaseConfig.apiKey){
+  try{const fb=await fbInit();const res=await fb.signInWithEmailAndPassword(fb.auth,who,pass);
+   await fbMirror(res.user);toast("Welcome, "+(res.user.displayName||""));return;}
+  catch(e){if(!profiles.some(x=>x.contact.toLowerCase()===who))return authErr(fbErr(e));}}
  const p=profiles.find(x=>x.id===who||x.contact.toLowerCase()===who);
  if(!p)return authErr("Account not found — please create an account.");
  if(!p.pass){if(pass.length<4)return authErr("Password must be at least 4 characters.");p.pass=await hashPass(pass);saveP();}
@@ -702,7 +711,7 @@ $("loginBtn").onclick=async()=>{const who=$("loginId").value.trim().toLowerCase(
 try{$("authLogo").src=document.querySelector("header .logo img").src;}catch(e){}
 function renderProfile(){const cur=profiles.find(p=>p.id===curId);
  $("profileBox").innerHTML=cur?'<p><b>'+esc(cur.name)+'</b> @'+esc(cur.id)+'<br><span class="small">'+esc(cur.contact)+'</span></p><div class="row" style="margin-top:10px"><button type="button" class="secondary" id="logoutBtn">Logout</button></div>':'<p class="small">Please log in.</p>';
- const lo=$("logoutBtn");if(lo)lo.onclick=()=>{showAuth();toast("Logged out.");};
+ const lo=$("logoutBtn");if(lo)lo.onclick=async()=>{try{if(fbState)await fbState.signOut(fbState.auth);}catch(e){}showAuth();toast("Logged out.");};
  const pk=$("passkeySetupBtn");if(pk)pk.onclick=setupPasskey;
  const rc=$("recoveryNewBtn");if(rc)rc.onclick=async()=>{const c=profiles.find(x=>x.id===curId);if(!c)return;const code=makeRecovery();c.recovery=await hashPass(code);saveP();$("profileNote").innerHTML="New recovery code (save it now, shown once): <b>"+code+"</b>";};
  $("msgTo").innerHTML=profiles.filter(p=>p.id!==curId).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' @'+esc(p.id)+'</option>').join("")||'<option value="">No other profile</option>';
@@ -713,14 +722,72 @@ $("msgTo").onchange=renderMsgs;
 $("msgSend").onclick=()=>{const to=$("msgTo").value,t=$("msgText").value.trim();if(!curId)return toast("Please log in first.");if(!to)return toast("No other profile.");if(!t)return;
  msgs.push({from:curId,to,text:t,at:Date.now()});$("msgText").value="";saveP();renderMsgs();};
 
-/* Social / forgot / passkey (honest static limits) */
+/* Firebase free server (Google / Email login) + local account fallback.
+   Paste the web config from Firebase console > Project settings > Your apps > Web.
+   apiKey is not a secret; security comes from Firestore Rules + Auth settings.
+   While the config is empty, no fake login is shown. */
+const firebaseConfig={apiKey:"",authDomain:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""};
+let fbState=null,fbLoading=null;
+function fbErr(e){const c=(e&&e.code)||"";
+ if(c.includes("invalid-credential")||c.includes("wrong-password")||c.includes("user-not-found"))return "Email or password does not match.";
+ if(c.includes("email-already-in-use"))return "This email already has an account — please log in.";
+ if(c.includes("weak-password"))return "Password is too weak — use at least 6 characters.";
+ if(c.includes("invalid-email"))return "Enter a correct email address.";
+ if(c.includes("popup-closed")||c.includes("cancelled"))return "Login was cancelled.";
+ if(c.includes("unauthorized-domain"))return "This website domain is not allowed yet in Firebase Auth settings.";
+ if(c.includes("operation-not-allowed"))return "This login is not turned on yet in Firebase console.";
+ if(c.includes("network"))return "Network problem — check internet and try again.";
+ return "Login failed. Please try again."+(c?" ("+c+")":"");}
+async function fbInit(){
+ if(!firebaseConfig.apiKey||!firebaseConfig.projectId)throw new Error("setup-pending");
+ if(fbState)return fbState;
+ if(fbLoading)return fbLoading;
+ fbLoading=(async()=>{
+  const v="https://www.gstatic.com/firebasejs/13.4.0/";
+  const [appM,authM,fsM]=await Promise.all([import(v+"firebase-app.js"),import(v+"firebase-auth.js"),import(v+"firebase-firestore.js")]);
+  const app=appM.initializeApp(firebaseConfig);
+  fbState={auth:authM.getAuth(app),db:fsM.getFirestore(app),...authM,...fsM};
+  try{const r=await fbState.getRedirectResult(fbState.auth);
+   if(r&&r.user)await fbMirror(r.user);}catch(e){authErr(fbErr(e));}
+  fbState.onAuthStateChanged(fbState.auth,u=>{if(u&&document.body.classList.contains("auth-locked"))fbMirror(u);});
+  return fbState;})();
+ try{return await fbLoading;}catch(e){fbLoading=null;throw e;}}
+async function fbMirror(user,nameOverride,idOverride){
+ const email=(user.email||"").toLowerCase();
+ let pr=profiles.find(x=>x.firebaseUid===user.uid)||(email?profiles.find(x=>x.contact.toLowerCase()===email):null);
+ if(!pr){let base=(idOverride||(email?email.split("@")[0]:"user")).toLowerCase().replace(/[^a-z0-9_.]/g,"")||"user";
+  let id=base,n=1;while(profiles.some(x=>x.id===id))id=base+(++n);
+  pr={name:nameOverride||user.displayName||"User",contact:email||user.uid,id,firebaseUid:user.uid};
+  profiles.push(pr);}
+ pr.firebaseUid=user.uid;if(nameOverride)pr.name=nameOverride;
+ if(email)pr.contact=email;saveP();
+ try{const fb=fbState;if(fb)await fb.setDoc(fb.doc(fb.db,"profiles",user.uid),
+  {uid:user.uid,name:pr.name,email:email,photo:user.photoURL||"",
+   provider:(user.providerData[0]&&user.providerData[0].providerId)||"password",
+   updatedAt:fb.serverTimestamp()},{merge:true});}catch(e){}
+ enterApp(pr.id);}
+async function socialLogin(kind){
+ if(!firebaseConfig.apiKey)return authErr(kind+" login setup is pending — Firebase config is not added yet, so no fake login is shown. Please use a local account below.");
+ try{const fb=await fbInit();
+  const provider=kind==="Google"?new fb.GoogleAuthProvider():new fb.FacebookAuthProvider();
+  if(kind==="Facebook")provider.addScope("email");
+  if(Math.min(screen.width,innerWidth)<640){await fb.signInWithRedirect(fb.auth,provider);return;}
+  const res=await fb.signInWithPopup(fb.auth,provider);
+  await fbMirror(res.user);toast("Welcome, "+(res.user.displayName||""));}
+ catch(e){authErr(fbErr(e));}}
+/* Social / forgot / passkey */
 function makeRecovery(){const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let r="";const b=new Uint8Array(8);crypto.getRandomValues(b);b.forEach(x=>r+=a[x%a.length]);return "GT-"+r.slice(0,4)+"-"+r.slice(4);}
-function socialMsg(name){authErr(name+" login is not available on this static page yet — it needs a server, so no fake login is shown. Please use a local account below.");}
-$("googleBtn").onclick=()=>socialMsg("Google");
-$("fbBtn").onclick=()=>socialMsg("Facebook");
+$("googleBtn").onclick=()=>socialLogin("Google");
+$("fbBtn").onclick=()=>socialLogin("Facebook");
+if(firebaseConfig.apiKey)fbInit().catch(()=>{});
 $("forgotLink").onclick=()=>{$("authLoginForm").style.display="none";$("authCreateForm").style.display="none";$("authForgotForm").style.display="";authErr("");};
 $("forgotBack").onclick=()=>{$("authForgotForm").style.display="none";authMode(false);};
 $("forgotBtn").onclick=async()=>{const who=$("fgId").value.trim().toLowerCase().replace(/^@/,""),code=$("fgCode").value.trim().toUpperCase(),pass=$("fgPass").value;
+ if(who.includes("@")&&!code&&firebaseConfig.apiKey){
+  try{const fb=await fbInit();await fb.sendPasswordResetEmail(fb.auth,who);
+   $("authForgotForm").style.display="none";authMode(false);
+   authErr("Reset link sent to your email. Open it, set a new password, then log in.");return;}
+  catch(e){return authErr(fbErr(e));}}
  const pr=profiles.find(x=>x.id===who||x.contact.toLowerCase()===who);
  if(!pr)return authErr("Account not found.");
  if(!pr.recovery)return authErr("This account has no recovery code. Log in and create one in Profile, or create a new account.");
