@@ -38,3 +38,6 @@ Repo private हुँदा free GitHub Pages चल्दैन। Repo public
 ## सावधानी
 
 यो financial advice होइन। Demo को नाफा/घाटा असली होइन, kat-kut हिसाब अनुमान मात्र हो। TMS/MeroShare को password, PIN वा OTP कसैलाई नदिनुहोस् — यो page ले कहिल्यै माग्दैन।
+
+## Upgrade (27 Dec 2026)
+Premium hero/tiles, light/dark theme, Watchlist, Trade Plan & Diary, local alert note, Market screener (min/max change, gainers/losers sort) + heatmap, Chart MA20/RSI14/high-low, extra calculators: dividend, bonus/right, IPO amount, SIP, position size, break-even/recovery. अझै static, live data/Golu/account छैन, fake केही छैन।

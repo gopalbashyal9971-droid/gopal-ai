@@ -40,6 +40,18 @@ nav .ic{display:block;font-size:17px;margin-bottom:2px}
 .result{background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.35);border-radius:12px;padding:12px;margin-top:12px;font-size:14px;line-height:1.7}
 footer{max-width:980px;margin:0 auto;padding:4px 16px 10px;color:var(--muted);font-size:12px;line-height:1.6}
 @media(max-width:560px){h1{font-size:16px}main{padding:12px}canvas{height:260px}}
+
+body{font-size:15px}.card{box-shadow:0 10px 30px rgba(0,0,0,.25)}header{box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.hero{background:linear-gradient(135deg,#0f766e,#0369a1 55%,#6d28d9);border-radius:20px;padding:22px;margin-bottom:14px}
+.hero h2{margin:0 0 6px;font-size:24px}.hero p{color:#e0f2fe}
+.tilegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:14px}
+.tile{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;color:var(--text);width:100%}
+.tile b{display:block;font-size:16px;margin:6px 0 2px}.tile span{font-size:12px;color:var(--muted)}.tile .ic{font-size:22px}
+.chip{display:inline-block;padding:5px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--muted);margin:2px}
+body.light{--bg:#f1f5f9;--card:#fff;--card2:#f8fafc;--line:#cbd5e1;--text:#0f172a;--muted:#475569}
+body.light input,body.light select,body.light textarea{background:#fff}body.light canvas{background:#fff}
+.heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.heat div{border-radius:12px;padding:10px;font-size:12px;text-align:center;color:#fff}
 </style>
 </head>
 <body>
@@ -50,13 +62,22 @@ footer{max-width:980px;margin:0 auto;padding:4px 16px 10px;color:var(--muted);fo
       <h1>GOPAL AI - NEPSE Assistant</h1>
       <div class="sub">Created by Gopal Bashyal, CEO &amp; Co-Founder · Gtowan Pvt. Ltd.</div>
     </div>
-  </div>
+  <button type="button" class="secondary" id="themeBtn" style="margin-left:auto">☀/☾</button></div>
 </header>
 
 <main>
   <!-- HOME -->
   <section class="tab active" id="tab-home">
     <div class="notice"><b>Honest limit:</b> This is a static copy. Free data here is <b>not real live data</b>. No live market feed is connected, so no fake price is shown. Import your own CSV in Market / Chart, or use Demo &amp; Tools below.</div>
+    <div class="hero"><h2>GOPAL AI</h2><p>NEPSE Assistant · Market · Chart · Demo · Tools</p><span class="chip">Static copy</span><span class="chip">Not live data</span><span class="chip">Demo practice</span></div>
+    <div class="tilegrid">
+      <button class="tile" data-goto="market"><span class="ic">▦</span><b>Market</b><span>CSV list · screener</span></button>
+      <button class="tile" data-goto="chart"><span class="ic">📈</span><b>Chart</b><span>Candle · MA · RSI</span></button>
+      <button class="tile" data-goto="watch"><span class="ic">★</span><b>Watchlist</b><span>Saved shares</span></button>
+      <button class="tile" data-goto="demo"><span class="ic">◉</span><b>Demo</b><span>Fake Rs.1,00,000</span></button>
+      <button class="tile" data-goto="tools"><span class="ic">⚙</span><b>Tools</b><span>10 calculators</span></button>
+      <button class="tile" data-goto="plan"><span class="ic">✎</span><b>Plan</b><span>Diary · alerts</span></button>
+    </div>
     <div class="grid">
       <div class="stat"><span>Market data</span><b class="warn">Not live</b><span>Free live source not connected</span></div>
       <div class="stat"><span>Demo cash</span><b id="homeCash">Rs. 1,00,000</b><span>Fake money · practice only</span></div>
@@ -97,6 +118,8 @@ footer{max-width:980px;margin:0 auto;padding:4px 16px 10px;color:var(--muted);fo
         <p class="small" id="marketPage" style="text-align:center">Page 1</p>
         <button type="button" class="secondary" id="marketNext">Next →</button>
       </div>
+      <div class="row"><div><label>Min change %</label><input id="scrMin" type="number" step="0.1" placeholder="-15"></div><div><label>Max change %</label><input id="scrMax" type="number" step="0.1" placeholder="15"></div><div><label>Sort</label><select id="scrSort"><option value="">Default</option><option value="gain">Top gainers</option><option value="lose">Top losers</option><option value="price">Price high</option></select></div></div>
+      <h3 style="margin-top:14px">Heatmap (imported data)</h3><div class="heat" id="heatmap"><p class="small">CSV import गरेपछि देखिन्छ।</p></div>
       <p class="small">Imported data stays in this browser tab only. Always verify price in TMS / MeroShare before trading.</p>
     </div>
   </section>
@@ -130,6 +153,23 @@ footer{max-width:980px;margin:0 auto;padding:4px 16px 10px;color:var(--muted);fo
     </div>
   </section>
 
+  <!-- WATCH -->
+  <section class="tab" id="tab-watch"><div class="card"><h2>Watchlist ★</h2><p class="small">Saved in this browser only. Price तपाईंले हाल्ने हो — live होइन।</p>
+  <div class="row"><div><label>Symbol</label><input id="wSymbol" maxlength="12" placeholder="NABIL"></div><div><label>Note / target</label><input id="wNote" maxlength="60" placeholder="Buy near 500"></div></div>
+  <div class="row" style="margin-top:10px"><button type="button" id="wAdd">+ Add</button></div>
+  <div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Symbol</th><th>Note</th><th></th></tr></thead><tbody id="watchBody"></tbody></table></div>
+  <div class="empty" id="watchEmpty">Watchlist खाली छ।</div></div></section>
+  <!-- PLAN -->
+  <section class="tab" id="tab-plan"><div class="card"><h2>Trade Plan & Diary</h2><p class="small">Plan पहिला, trade पछि। Saved in this browser only.</p>
+  <div class="row"><div><label>Symbol</label><input id="pSymbol" maxlength="12"></div><div><label>Entry</label><input id="pEntry" type="number" step="0.01"></div><div><label>Stop-loss</label><input id="pStop" type="number" step="0.01"></div><div><label>Target</label><input id="pTarget" type="number" step="0.01"></div></div>
+  <label>Reason / lesson</label><textarea id="pNote" rows="2" maxlength="300"></textarea>
+  <div class="result" id="planResult">Entry, stop-loss, target हाल्नुहोस्।</div>
+  <div class="row" style="margin-top:10px"><button type="button" id="pSave">Save plan</button></div>
+  <div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Date</th><th>Symbol</th><th>Entry</th><th>SL</th><th>Target</th><th>Note</th><th></th></tr></thead><tbody id="planBody"></tbody></table></div>
+  <div class="empty" id="planEmpty">Plan छैन।</div></div>
+  <div class="card"><h3>Price alert (local note)</h3><p class="small">यो page बन्द हुँदा alert आउँदैन — note मात्र हो, fake push छैन।</p>
+  <div class="row"><div><label>Symbol</label><input id="aSymbol" maxlength="12"></div><div><label>Alert price</label><input id="aPrice" type="number" step="0.01"></div></div>
+  <div class="row" style="margin-top:10px"><button type="button" class="secondary" id="aAdd">Save alert note</button></div><div id="alertList"></div></div></section>
   <!-- DEMO -->
   <section class="tab" id="tab-demo">
     <div class="notice"><b>Demo only:</b> Fake Rs. 1,00,000. This is <b>not</b> a real order. Price you type yourself — verify real price in TMS / MeroShare.</div>
@@ -208,6 +248,13 @@ footer{max-width:980px;margin:0 auto;padding:4px 16px 10px;color:var(--muted);fo
     </div>
   </section>
 
+  <div class="card"><h2>Dividend calculator</h2><div class="row"><div><label>Kitta</label><input id="dvQty" type="number"></div><div><label>Dividend % (of Rs.100)</label><input id="dvPct" type="number" step="0.01"></div></div><div class="result" id="dvResult">Enter kitta and %.</div></div>
+    <div class="card"><h2>Bonus / Right kitta</h2><div class="row"><div><label>Your kitta</label><input id="bnQty" type="number"></div><div><label>Ratio %</label><input id="bnPct" type="number" step="0.01"></div></div><div class="result" id="bnResult">Enter kitta and ratio.</div></div>
+    <div class="card"><h2>IPO amount</h2><div class="row"><div><label>Kitta apply</label><input id="ipoQty" type="number" value="10"></div><div><label>Price per kitta</label><input id="ipoPrice" type="number" value="100"></div></div><div class="result" id="ipoResult"></div><p class="small">धेरै kitta हाल्दा oversubscribed IPO मा chance बढ्दैन। Official notice हेर्नुहोस्।</p></div>
+    <div class="card"><h2>SIP / saving growth</h2><div class="row"><div><label>Monthly Rs.</label><input id="sipAmt" type="number"></div><div><label>Years</label><input id="sipYrs" type="number" step="0.5"></div><div><label>Expected return %/yr</label><input id="sipRet" type="number" step="0.1"></div></div><div class="result" id="sipResult">Estimate only, guarantee होइन।</div></div>
+    <div class="card"><h2>Position size</h2><div class="row"><div><label>Capital Rs.</label><input id="psCap" type="number"></div><div><label>Risk %</label><input id="psRisk" type="number" step="0.1" value="1"></div><div><label>Entry</label><input id="psEntry" type="number" step="0.01"></div><div><label>Stop-loss</label><input id="psStop" type="number" step="0.01"></div></div><div class="result" id="psResult">Enter capital, entry, stop-loss.</div></div>
+    <div class="card"><h2>Break-even / recovery</h2><div class="row"><div><label>Buy price</label><input id="beBuy" type="number" step="0.01"></div><div><label>Kitta</label><input id="beQty" type="number"></div><div><label>Now price</label><input id="beNow" type="number" step="0.01"></div></div><div class="result" id="beResult">Enter buy price, kitta, now price.</div></div>
+  </section>
   <!-- LEARN -->
   <section class="tab" id="tab-learn">
     <div class="card"><h2>Learn</h2><p>Short, honest basics. No profit guarantee — market can fall.</p></div>
@@ -230,7 +277,7 @@ footer{max-width:980px;margin:0 auto;padding:4px 16px 10px;color:var(--muted);fo
   <button type="button" data-tab="market"><span class="ic">▦</span>Market</button>
   <button type="button" data-tab="chart"><span class="ic">📈</span>Chart</button>
   <button type="button" data-tab="news"><span class="ic">📰</span>News</button>
-  <button type="button" data-tab="demo"><span class="ic">◉</span>Demo</button>
+  <button type="button" data-tab="watch"><span class="ic">★</span>Watch</button><button type="button" data-tab="plan"><span class="ic">✎</span>Plan</button><button type="button" data-tab="demo"><span class="ic">◉</span>Demo</button>
   <button type="button" data-tab="tools"><span class="ic">⚙</span>Tools</button>
   <button type="button" data-tab="learn"><span class="ic">☰</span>Learn</button>
 </nav>
@@ -510,6 +557,33 @@ function calcRR(){
 }
 ["rEntry","rStop","rTarget"].forEach(id=>$(id).addEventListener("input",calcRR));
 
+/* Upgrade: theme, watchlist, plan, alerts, extra calculators, screener, MA/RSI */
+try{if(localStorage.getItem("gopalai_theme")==="light")document.body.classList.add("light");}catch(e){}
+$("themeBtn").addEventListener("click",()=>{document.body.classList.toggle("light");try{localStorage.setItem("gopalai_theme",document.body.classList.contains("light")?"light":"dark");}catch(e){}});
+function loadList(k){try{const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[];}catch(e){return[];}}
+function saveList(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast("Storage blocked.");}}
+let watch=loadList("gopalai_watch_v1"),plans=loadList("gopalai_plans_v1"),alerts=loadList("gopalai_alerts_v1");
+function renderWatch(){$("watchBody").innerHTML=watch.map((w,i)=>"<tr><td><b>"+esc(w.s)+"</b></td><td style='text-align:left'>"+esc(w.n)+"</td><td><button class='danger' data-wdel='"+i+"'>✕</button></td></tr>").join("");$("watchEmpty").style.display=watch.length?"none":"block";document.querySelectorAll("[data-wdel]").forEach(b=>b.onclick=()=>{watch.splice(+b.dataset.wdel,1);saveList("gopalai_watch_v1",watch);renderWatch();});}
+$("wAdd").addEventListener("click",()=>{const s=$("wSymbol").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");if(!s)return toast("Symbol लेख्नुहोस्।");if(watch.some(w=>w.s===s))return toast("पहिल्यै watchlist मा छ।");watch.push({s,n:$("wNote").value.trim().slice(0,60)});saveList("gopalai_watch_v1",watch);renderWatch();toast(s+" watchlist मा थपियो।");});
+function planCalc(){const e=num($("pEntry").value),s=num($("pStop").value),t=num($("pTarget").value);if(![e,s,t].every(v=>Number.isFinite(v)&&v>0)||e===s){$("planResult").textContent="Entry, stop-loss, target हाल्नुहोस्।";return;}$("planResult").innerHTML="Risk/kitta <b>"+fmt(Math.abs(e-s))+"</b> · Reward/kitta <b>"+fmt(Math.abs(t-e))+"</b> · R:R <b>1:"+(Math.abs(t-e)/Math.abs(e-s)).toFixed(2)+"</b>";}
+["pEntry","pStop","pTarget"].forEach(id=>$(id).addEventListener("input",planCalc));
+function renderPlans(){$("planBody").innerHTML=plans.slice().reverse().map((p,i)=>"<tr><td>"+esc(p.d)+"</td><td><b>"+esc(p.s)+"</b></td><td>"+p.e+"</td><td>"+p.sl+"</td><td>"+p.t+"</td><td style='text-align:left'>"+esc(p.n)+"</td><td><button class='danger' data-pdel='"+(plans.length-1-i)+"'>✕</button></td></tr>").join("");$("planEmpty").style.display=plans.length?"none":"block";document.querySelectorAll("[data-pdel]").forEach(b=>b.onclick=()=>{plans.splice(+b.dataset.pdel,1);saveList("gopalai_plans_v1",plans);renderPlans();});}
+$("pSave").addEventListener("click",()=>{const s=$("pSymbol").value.trim().toUpperCase();if(!s)return toast("Symbol लेख्नुहोस्।");plans.push({d:new Date().toISOString().slice(0,10),s,e:$("pEntry").value,sl:$("pStop").value,t:$("pTarget").value,n:$("pNote").value.trim().slice(0,120)});saveList("gopalai_plans_v1",plans);renderPlans();toast("Plan save भयो।");});
+function renderAlerts(){$("alertList").innerHTML=alerts.map((a,i)=>"<p class='small'><b>"+esc(a.s)+"</b> @ Rs."+a.p+" <button class='danger' data-adel='"+i+"'>✕</button></p>").join("");document.querySelectorAll("[data-adel]").forEach(b=>b.onclick=()=>{alerts.splice(+b.dataset.adel,1);saveList("gopalai_alerts_v1",alerts);renderAlerts();});}
+$("aAdd").addEventListener("click",()=>{const s=$("aSymbol").value.trim().toUpperCase(),p=num($("aPrice").value);if(!s||!(p>0))return toast("Symbol र price हाल्नुहोस्।");alerts.push({s,p});saveList("gopalai_alerts_v1",alerts);renderAlerts();toast("Alert note save भयो (push आउँदैन)।");});
+function bindCalc(ids,fn){ids.forEach(id=>$(id).addEventListener("input",fn));fn();}
+bindCalc(["dvQty","dvPct"],()=>{const q=num($("dvQty").value),pc=num($("dvPct").value);$("dvResult").innerHTML=q>0&&pc>=0?"Cash dividend est: <b>"+fmt(q*pc)+"</b> (tax अघि)":"Enter kitta and %.";});
+bindCalc(["bnQty","bnPct"],()=>{const q=num($("bnQty").value),pc=num($("bnPct").value);$("bnResult").innerHTML=q>0&&pc>=0?"New kitta est: <b>"+Math.floor(q*pc/100)+"</b> · Total: <b>"+(q+Math.floor(q*pc/100))+"</b>":"Enter kitta and ratio.";});
+bindCalc(["ipoQty","ipoPrice"],()=>{const q=num($("ipoQty").value),p=num($("ipoPrice").value);$("ipoResult").innerHTML=q>0&&p>0?"Apply amount: <b>"+fmt(q*p)+"</b>":"Enter kitta and price.";});
+bindCalc(["sipAmt","sipYrs","sipRet"],()=>{const a=num($("sipAmt").value),y=num($("sipYrs").value),r=num($("sipRet").value)/100/12,n=Math.round(y*12);if(!(a>0&&n>0)){$("sipResult").textContent="Estimate only, guarantee होइन।";return;}const fv=r>0?a*((Math.pow(1+r,n)-1)/r)*(1+r):a*n;$("sipResult").innerHTML="You put: <b>"+fmt(a*n)+"</b><br>Estimated value: <b>"+fmt(fv)+"</b> (guarantee होइन)";});
+bindCalc(["psCap","psRisk","psEntry","psStop"],()=>{const c=num($("psCap").value),rk=num($("psRisk").value),e=num($("psEntry").value),s=num($("psStop").value);if(!(c>0&&e>0&&s>0&&e!==s)){$("psResult").textContent="Enter capital, entry, stop-loss.";return;}const kitta=Math.floor(c*rk/100/Math.abs(e-s));$("psResult").innerHTML="Risk amount: <b>"+fmt(c*rk/100)+"</b><br>Suggested kitta: <b>"+kitta+"</b> · Amount: <b>"+fmt(kitta*e)+"</b>";});
+bindCalc(["beBuy","beQty","beNow"],()=>{const b=num($("beBuy").value),q=num($("beQty").value),n=num($("beNow").value);if(!(b>0&&q>0&&n>0)){$("beResult").textContent="Enter buy price, kitta, now price.";return;}const need=(b/n-1)*100;$("beResult").innerHTML="Now value: <b>"+fmt(n*q)+"</b> · Profit/Loss: <b>"+fmt((n-b)*q)+"</b>"+(need>0?"<br>Break-even हुन <b>"+need.toFixed(2)+"%</b> बढ्नुपर्छ (kat-kut बाहेक)।":"<br>Break-even माथि छ।");});
+["scrMin","scrMax","scrSort"].forEach(id=>$(id).addEventListener("input",()=>{marketPage=1;renderMarket();}));
+const _renderMarket=renderMarket;
+renderMarket=function(){const mn=num($("scrMin").value),mx=num($("scrMax").value);const keep=marketRows;marketRows=keep.filter(r=>(!Number.isFinite(mn)||r.change>=mn)&&(!Number.isFinite(mx)||r.change<=mx));const sort=$("scrSort").value;if(sort==="gain")marketRows=[...marketRows].sort((a,b)=>b.change-a.change);if(sort==="lose")marketRows=[...marketRows].sort((a,b)=>a.change-b.change);if(sort==="price")marketRows=[...marketRows].sort((a,b)=>b.ltp-a.ltp);_renderMarket();$("heatmap").innerHTML=keep.slice(0,60).map(r=>"<div style='background:"+(r.change>0?"#059669":r.change<0?"#e11d48":"#475569")+"'><b>"+esc(r.symbol)+"</b><br>"+(Number.isFinite(r.change)?r.change.toFixed(2)+"%":"—")+"</div>").join("")||"<p class='small'>CSV import गरेपछि देखिन्छ।</p>";marketRows=keep;};
+const _draw=drawChart;
+drawChart=function(){_draw();if(candles.length<2)return;const cv=$("chartCanvas"),ctx=cv.getContext("2d");const closes=candles.map(c=>c.c);const ma=closes.map((_,i)=>i>=19?closes.slice(i-19,i+1).reduce((a,b)=>a+b,0)/20:null);let gains=0,losses=0;for(let i=Math.max(1,closes.length-14);i<closes.length;i++){const d=closes[i]-closes[i-1];if(d>0)gains+=d;else losses-=d;}const rsi=losses===0?100:100-100/(1+gains/losses);const hi=Math.max(...candles.map(c=>c.h)),lo=Math.min(...candles.map(c=>c.l));$("chartInfo").textContent+=" · MA20 "+(ma[ma.length-1]?ma[ma.length-1].toFixed(1):"—")+" · RSI14 "+rsi.toFixed(1)+" · High "+hi+" · Low "+lo;};
+renderWatch();renderPlans();renderAlerts();
 renderDemo();renderMarket();updatePreview();
 </script>
 </body>
