@@ -56,7 +56,7 @@ body.light input,body.light select,body.light textarea{background:#fff}body.ligh
 nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{flex:0 0 64px;min-width:64px}
 body.light header{background:rgba(255,255,255,.95)}body.light nav{background:rgba(255,255,255,.97)}body.light .notice{color:#92400e}body.light button.secondary{background:#e2e8f0;color:#0f172a}body.light .stat{background:#fff}body.light #toast{background:#fff;color:#0f172a}body.light .hero{color:#fff}body.light .hero p{color:#e0f2fe}
 .logo img{width:42px;height:42px;border-radius:12px;object-fit:cover;display:block}
-#tab-plan table{min-width:560px}#tab-plan td{white-space:nowrap}#tab-plan td:nth-child(6){white-space:normal;min-width:110px}
+#tab-plan table{width:100%}#tab-plan th,#tab-plan td{padding:8px 3px;font-size:12px;white-space:normal;word-break:break-word}#tab-plan button.danger{padding:6px 8px}
 .msg{max-width:82%;padding:9px 12px;border-radius:14px;margin:6px 0;background:#1a2947;color:var(--text)}body.light .msg{background:#e2e8f0}.msg.me{margin-left:auto;background:#065f46;color:#fff}
 input::placeholder{opacity:.45}
 body.auth-locked header,body.auth-locked main,body.auth-locked footer,body.auth-locked nav{display:none}
@@ -87,7 +87,7 @@ body.auth-locked{padding-bottom:0;background:radial-gradient(700px 420px at 50% 
 .auth-card{max-width:392px;border-radius:24px;padding:30px 24px 22px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015)),var(--card);border:1px solid rgba(148,184,255,.18);box-shadow:0 24px 60px rgba(0,0,0,.45)}
 .auth-card .logo{width:64px;height:64px;margin:0 auto 14px;border-radius:18px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.35)}
 .auth-card .logo img{width:64px;height:64px;border-radius:18px;object-fit:cover}
-.auth-card h2{font-size:23px;letter-spacing:.14em;font-weight:800}
+.auth-card h2{font-size:23px;letter-spacing:.14em;font-weight:800;color:var(--text)}body.light .auth-card{background:#fff;color:#0f172a}body.light .auth-card h2{color:#0f172a}
 .auth-card .tag{margin:5px 0 0;color:var(--accent);font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:700}
 .auth-welcome{text-align:center;color:var(--muted);font-size:14px;margin:14px 0 18px}
 .social-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;padding:13px 16px;border-radius:13px;font-size:15px;font-weight:650;background:#fff;color:#111827;border:1px solid #e5e7eb;transition:transform .12s,box-shadow .12s}
@@ -273,9 +273,9 @@ body.auth-locked{padding-bottom:0;background:radial-gradient(700px 420px at 50% 
 
   <!-- WATCH -->
   <section class="tab" id="tab-watch"><div class="card"><h2>Watchlist ★</h2><p class="small">Saved in this browser only. You enter the price yourself — it is not live.</p>
-  <div class="row"><div><label>Symbol</label><input id="wSymbol" maxlength="12" list="listedShares" autocomplete="off" placeholder="NABIL"></div><div><label>Note / target</label><input id="wNote" maxlength="60" placeholder="Buy near 500"></div></div>
+  <div class="row"><div><label>Symbol</label><input id="wSymbol" maxlength="12" list="listedShares" autocomplete="off" placeholder="NABIL"></div><div><label>Price (Rs.)</label><input id="wPrice" type="number" step="0.01" placeholder="Your price"></div><div><label>Note / target</label><input id="wNote" maxlength="60" placeholder="Buy near 500"></div></div>
   <div class="row" style="margin-top:10px"><button type="button" id="wAdd">+ Add</button></div>
-  <div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Symbol</th><th>Note</th><th></th></tr></thead><tbody id="watchBody"></tbody></table></div>
+  <div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Symbol</th><th>Price</th><th>Note</th><th></th></tr></thead><tbody id="watchBody"></tbody></table></div>
   <div class="empty" id="watchEmpty">Watchlist is empty.</div></div></section>
   <!-- PLAN -->
   <section class="tab" id="tab-plan"><div class="card"><h2>Trade Plan & Diary</h2><p class="small">Plan first, trade later. Saved in this browser only.</p>
@@ -547,7 +547,7 @@ function renderMarket(){
     return "<tr><td><b>"+esc(r.symbol)+"</b></td><td style='text-align:left'>"+esc(r.name)+"</td><td>"+(Number.isFinite(r.ltp)?fmt(r.ltp):"—")+"</td><td class='"+cls+"'>"+(Number.isFinite(r.change)?r.change.toFixed(2)+"%":"—")+"</td></tr>";
   }).join("");
   $("marketPage").textContent="Page "+marketPage+" / "+pages+" · "+rows.length+" shares";
-  $("marketEmpty").style.display=marketRows.length?"none":"block";
+  $("marketEmpty").style.display="block";
   $("marketPrev").disabled=marketPage<=1;$("marketNext").disabled=marketPage>=pages;
 }
 $("marketSearch").addEventListener("input",()=>{marketPage=1;renderMarket();});
@@ -688,11 +688,11 @@ $("themeBtn").addEventListener("click",()=>{document.body.classList.toggle("ligh
 function loadList(k){try{const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[];}catch(e){return[];}}
 function saveList(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast("Storage blocked.");}}
 let watch=loadList("gopalai_watch_v1"),plans=loadList("gopalai_plans_v1"),alerts=loadList("gopalai_alerts_v1");
-function renderWatch(){$("watchBody").innerHTML=watch.map((w,i)=>"<tr><td><b>"+esc(w.s)+"</b></td><td style='text-align:left'>"+esc(w.n)+"</td><td><button class='danger' data-wdel='"+i+"'>✕</button></td></tr>").join("");$("watchEmpty").style.display=watch.length?"none":"block";document.querySelectorAll("[data-wdel]").forEach(b=>b.onclick=()=>{watch.splice(+b.dataset.wdel,1);saveList("gopalai_watch_v1",watch);renderWatch();});}
-$("wAdd").addEventListener("click",()=>{const s=$("wSymbol").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");if(!s)return toast("Enter a symbol.");if(watch.some(w=>w.s===s))return toast("Already in watchlist.");watch.push({s,n:$("wNote").value.trim().slice(0,60)});saveList("gopalai_watch_v1",watch);renderWatch();toast(s+" added to watchlist.");});
+function renderWatch(){$("watchBody").innerHTML=watch.map((w,i)=>{const m=marketRows.find(r=>r.symbol===w.s);const pr=w.p||(m&&Number.isFinite(m.ltp)?m.ltp:"");return "<tr><td><b>"+esc(w.s)+"</b></td><td>"+(pr?esc(pr):"—")+"</td><td style='text-align:left'>"+esc(w.n)+"</td>"+"<td><button class='danger' data-wdel='"+i+"'>✕</button></td></tr>";}).join("");$("watchEmpty").style.display=watch.length?"none":"block";document.querySelectorAll("[data-wdel]").forEach(b=>b.onclick=()=>{watch.splice(+b.dataset.wdel,1);saveList("gopalai_watch_v1",watch);renderWatch();});}
+$("wAdd").addEventListener("click",()=>{const s=$("wSymbol").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");if(!s)return toast("Enter a symbol.");if(watch.some(w=>w.s===s))return toast("Already in watchlist.");const m=marketRows.find(r=>r.symbol===s);watch.push({s,p:$("wPrice").value||(m&&Number.isFinite(m.ltp)?m.ltp:""),n:$("wNote").value.trim().slice(0,60)});$("wPrice").value="";saveList("gopalai_watch_v1",watch);renderWatch();toast(s+" added to watchlist.");});
 function planCalc(){const e=num($("pEntry").value),s=num($("pStop").value),t=num($("pTarget").value);if(![e,s,t].every(v=>Number.isFinite(v)&&v>0)||e===s){$("planResult").textContent="Enter entry, stop-loss and target.";return;}$("planResult").innerHTML="Risk/kitta <b>"+fmt(Math.abs(e-s))+"</b> · Reward/kitta <b>"+fmt(Math.abs(t-e))+"</b> · R:R <b>1:"+(Math.abs(t-e)/Math.abs(e-s)).toFixed(2)+"</b>";}
 ["pEntry","pStop","pTarget"].forEach(id=>$(id).addEventListener("input",planCalc));
-function renderPlans(){$("planBody").innerHTML=plans.slice().reverse().map((p,i)=>"<tr><td>"+esc(p.d)+"</td><td><b>"+esc(p.s)+"</b></td><td>"+p.e+"</td><td>"+p.sl+"</td><td>"+p.t+"</td><td style='text-align:left'>"+esc(p.n)+"</td><td><button class='danger' data-pdel='"+(plans.length-1-i)+"'>✕</button></td></tr>").join("");$("planEmpty").style.display=plans.length?"none":"block";document.querySelectorAll("[data-pdel]").forEach(b=>b.onclick=()=>{plans.splice(+b.dataset.pdel,1);saveList("gopalai_plans_v1",plans);renderPlans();});}
+function renderPlans(){$("planBody").innerHTML=plans.slice().reverse().map((p,i)=>"<tr><td>"+esc((p.d||"").slice(5))+"</td><td><b>"+esc(p.s)+"</b></td><td>"+p.e+"</td><td>"+p.sl+"</td><td>"+p.t+"</td><td style='text-align:left'>"+esc(p.n)+"</td><td><button class='danger' data-pdel='"+(plans.length-1-i)+"'>✕</button></td></tr>").join("");$("planEmpty").style.display=plans.length?"none":"block";document.querySelectorAll("[data-pdel]").forEach(b=>b.onclick=()=>{plans.splice(+b.dataset.pdel,1);saveList("gopalai_plans_v1",plans);renderPlans();});}
 $("pSave").addEventListener("click",()=>{const s=$("pSymbol").value.trim().toUpperCase();if(!s)return toast("Enter a symbol.");plans.push({d:new Date().toISOString().slice(0,10),s,e:$("pEntry").value,sl:$("pStop").value,t:$("pTarget").value,n:$("pNote").value.trim().slice(0,120)});saveList("gopalai_plans_v1",plans);renderPlans();toast("Plan saved.");});
 function renderAlerts(){$("alertList").innerHTML=alerts.map((a,i)=>"<p class='small'><b>"+esc(a.s)+"</b> @ Rs."+a.p+" <button class='danger' data-adel='"+i+"'>✕</button></p>").join("");document.querySelectorAll("[data-adel]").forEach(b=>b.onclick=()=>{alerts.splice(+b.dataset.adel,1);saveList("gopalai_alerts_v1",alerts);renderAlerts();});}
 $("aAdd").addEventListener("click",()=>{const s=$("aSymbol").value.trim().toUpperCase(),p=num($("aPrice").value);if(!s||!(p>0))return toast("Enter symbol and price.");alerts.push({s,p});saveList("gopalai_alerts_v1",alerts);renderAlerts();toast("Alert note saved (no push will arrive).");});
@@ -712,10 +712,16 @@ renderWatch();renderPlans();renderAlerts();
 renderDemo();renderMarket();updatePreview();
 
 /* Free data + local profile */
+async function fetchT(u,ms){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||9000);try{return await fetch(u,{signal:c.signal});}finally{clearTimeout(t);}}
 async function loadNews(){const box=$("newsList");box.innerHTML='<p class="small">Loading…</p>';
  try{const rss="https://news.google.com/rss/search?q=NEPSE%20OR%20Nepal%20share%20market&hl=en-NP&gl=NP&ceid=NP:en";
- const r=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(rss));if(!r.ok)throw 0;
- const x=new DOMParser().parseFromString(await r.text(),"text/xml");const items=[...x.querySelectorAll("item")].slice(0,15);
+ const proxies=["https://api.allorigins.win/raw?url=","https://api.codetabs.com/v1/proxy?quest=","https://corsproxy.io/?url="];
+ let items=[];
+ for(const px of proxies){try{const r=await fetchT(px+encodeURIComponent(rss),9000);if(!r.ok)continue;
+  const x=new DOMParser().parseFromString(await r.text(),"text/xml");items=[...x.querySelectorAll("item")].slice(0,15);
+  if(items.length)break;}catch(e){}}
+ if(!items.length){try{const r=await fetchT("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(rss),9000);const j=await r.json();
+  items=(j.items||[]).slice(0,15).map(i=>({querySelector:q=>({textContent:q==="link"?i.link:q==="title"?i.title:i.pubDate})}));}catch(e){}}
  if(!items.length)throw 0;
  box.innerHTML=items.map(i=>'<p><a href="'+esc(i.querySelector("link")?.textContent||"#")+'" target="_blank" rel="noopener" style="color:var(--accent2)">'+esc(i.querySelector("title")?.textContent||"")+'</a><br><span class="small">'+esc(i.querySelector("pubDate")?.textContent||"")+'</span></p>').join("");
  }catch(e){box.innerHTML='<div class="empty">Free news did not load right now. No fake news is shown.<br><a href="https://news.google.com/search?q=NEPSE" target="_blank" rel="noopener">See NEPSE on Google News</a></div>';}}
@@ -727,21 +733,26 @@ function showDemoSuggest(){const box=$("demoSuggest");if(!box)return;const q=$("
  box.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{const r=marketRows.find(x=>x.symbol===b.dataset.pick);$("dSymbol").value=b.dataset.pick;if(r&&Number.isFinite(r.ltp))$("dPrice").value=r.ltp;box.innerHTML=r?'<b>'+esc(r.symbol)+'</b> — '+esc(r.name||""):"";updatePreview();});}
 $("dSymbol").addEventListener("input",showDemoSuggest);
 $("dSymbol").addEventListener("focus",showDemoSuggest);
+$("wSymbol").addEventListener("input",()=>{const m=marketRows.find(r=>r.symbol===$("wSymbol").value.trim().toUpperCase());if(m&&Number.isFinite(m.ltp))$("wPrice").value=m.ltp;});
 async function loadMarket(){const e=$("marketEmpty");
  try{const cached=JSON.parse(localStorage.getItem("gt_listed_v1")||"null");
   if(cached&&Array.isArray(cached.rows)&&cached.rows.length){marketRows=cached.rows;marketPage=1;renderMarket();fillListed();
    e.innerHTML="Listed shares: "+marketRows.length+" (saved list). Refreshing… Not live — check in TMS/MeroShare.";}}catch(err){}
  if(!marketRows.length)e.innerHTML="Loading listed shares…";
- let names={};
- try{const pages=[1,2,3,4,5];
+ let names={};marketRows.forEach(r=>{if(r.name)names[r.symbol]=r.name;});
+ const namesPromise=(async()=>{try{const pages=[1,2,3,4,5];
   const htmls=await Promise.all(pages.map(async n=>{try{const u="https://nepsealerts.com/companies"+(n>1?"?page="+n:"");
-   const r=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(u));return r.ok?await r.text():"";}catch(err){return "";}}));
+   const r=await fetchT("https://api.allorigins.win/raw?url="+encodeURIComponent(u),8000);return r.ok?await r.text():"";}catch(err){return "";}}));
   htmls.forEach(h=>{if(!h)return;const doc=new DOMParser().parseFromString(h,"text/html");
    doc.querySelectorAll("table tbody tr, table tr").forEach(tr=>{const c=[...tr.querySelectorAll("td")].map(x=>x.textContent.trim());
     if(c.length>=2&&/^[A-Z0-9/]{2,12}$/.test(c[0]))names[c[0]]=c[1];});});
- }catch(err){}
+  if(marketRows.length&&Object.keys(names).length){marketRows.forEach(r=>{if(!r.name&&names[r.symbol])r.name=names[r.symbol];});
+   Object.keys(names).forEach(sym=>{if(!marketRows.some(r=>r.symbol===sym))marketRows.push({symbol:sym,name:names[sym],ltp:NaN,change:NaN});});
+   marketRows.sort((a,b)=>a.symbol.localeCompare(b.symbol));renderMarket();fillListed();
+   try{localStorage.setItem("gt_listed_v1",JSON.stringify({at:Date.now(),rows:marketRows}));}catch(err){}}
+ }catch(err){}})();
  const urls=["https://samirwagle.github.io/Nepse-All-Scraper/docs/api/latest.json","https://www.nepalstock.com.np/api/nots/securityDailyTradeStat/58","https://nepse-data-api.herokuapp.com/data/todaysprice"];
- for(const u of urls){try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();
+ for(const u of urls){try{const r=await fetchT(u,10000);if(!r.ok)continue;const j=await r.json();
   let rows=[];
   if(j&&!Array.isArray(j)&&!j.content&&!j.data){rows=Object.entries(j).map(([symbol,x])=>({symbol,name:names[symbol]||"",ltp:parseFloat(x.ltp)||NaN,change:parseFloat(x.percent_change)||NaN,date:x.date||""}));}
   else{const arr=Array.isArray(j)?j:(j.content||j.data||[]);
@@ -752,6 +763,7 @@ async function loadMarket(){const e=$("marketEmpty");
    try{localStorage.setItem("gt_listed_v1",JSON.stringify({at:Date.now(),rows}));}catch(err){}
    const dated=rows.map(r=>r.date).filter(Boolean).sort().pop();
    e.innerHTML="Listed shares loaded: "+rows.length+" companies"+(dated?" · price date "+dated:"")+". Not live — check in TMS/MeroShare.";return;}}catch(err){}}
+ await namesPromise;
  if(Object.keys(names).length){marketRows=Object.entries(names).map(([symbol,name])=>({symbol,name,ltp:NaN,change:NaN})).sort((a,b)=>a.symbol.localeCompare(b.symbol));
   marketPage=1;renderMarket();fillListed();showDemoSuggest();
   try{localStorage.setItem("gt_listed_v1",JSON.stringify({at:Date.now(),rows:marketRows}));}catch(err){}
@@ -772,7 +784,7 @@ function authMode(create){$("authLoginForm").style.display=create?"none":"";$("a
 $("authTabLogin").onclick=()=>authMode(false);
 $("authTabCreate").onclick=()=>authMode(true);
 $("createBtn").onclick=async()=>{const name=$("caName").value.trim(),contact=$("caContact").value.trim(),id=$("caId").value.trim().toLowerCase().replace(/^@/,"").replace(/[^a-z0-9_.]/g,""),pass=$("caPass").value;
- if(!name||!contact||!id)return authErr("Enter name, number/email and ID.");
+ if(!name||!contact||!id||!pass)return authErr("Enter name, number/email, ID and password.");
  if(contact.includes("@")&&firebaseConfig.apiKey){if(pass.length<6)return authErr("Email password must be at least 6 characters.");
   try{const fb=await fbInit();const res=await fb.createUserWithEmailAndPassword(fb.auth,contact,pass);
    try{await fb.updateProfile(res.user,{displayName:name});}catch(e){}
@@ -965,13 +977,16 @@ if(firebaseConfig.apiKey)fbInit().catch(()=>{});
 $("forgotLink").onclick=()=>{$("authLoginForm").style.display="none";$("authCreateForm").style.display="none";$("authForgotForm").style.display="";authErr("");};
 $("forgotBack").onclick=()=>{$("authForgotForm").style.display="none";authMode(false);};
 $("forgotBtn").onclick=async()=>{const who=$("fgId").value.trim().toLowerCase().replace(/^@/,""),code=$("fgCode").value.trim().toUpperCase(),pass=$("fgPass").value;
+ if(!who)return authErr("Enter your number, email or User ID first.");
  if(who.includes("@")&&!code&&firebaseConfig.apiKey){
   try{const fb=await fbInit();await fb.sendPasswordResetEmail(fb.auth,who);
    $("authForgotForm").style.display="none";authMode(false);
    authErr("Reset link sent to your email. Open it, set a new password, then log in.");return;}
   catch(e){return authErr(fbErr(e));}}
+ if(!code)return authErr("Enter your recovery code, or use your email above to get a reset link.");
+ if(pass.length<4)return authErr("New password must be at least 4 characters.");
  const pr=profiles.find(x=>x.id===who||x.contact.toLowerCase()===who);
- if(!pr)return authErr("Account not found.");
+ if(!pr)return authErr("Account not found on this device — check the ID, or create an account.");
  if(!pr.recovery)return authErr("This account has no recovery code. Log in and create one in Profile, or create a new account.");
  if(pr.recovery!==await hashPass(code))return authErr("Recovery code does not match.");
  if(pass.length<4)return authErr("Password must be at least 4 characters.");
