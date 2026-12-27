@@ -74,34 +74,61 @@ body.auth-locked #authGate{display:flex}
 .auth-err{color:var(--bad);font-size:13px;min-height:18px;margin-top:10px;text-align:center}
 .auth-accts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
 .auth-accts button{padding:8px 12px;font-size:13px}
+.social-btn{width:100%;margin-top:10px;padding:12px;background:#fff;color:#111;border:1px solid var(--line)}
+.social-btn.fb{background:#1877f2;color:#fff;border-color:#1877f2}
+.auth-or{text-align:center;color:var(--muted);font-size:12px;margin:14px 0 2px}
+.link-btn{background:none;border:0;color:var(--accent2);padding:6px;font-size:13px;width:auto}
+.recovery-box{border:1px dashed var(--warn);border-radius:12px;padding:14px;margin-top:14px;text-align:center}
+.recovery-box b{font-size:18px;letter-spacing:1px}
 </style>
 </head>
 <body class="auth-locked">
 <div id="authGate"><div class="auth-card">
   <div class="logo"><img id="authLogo" alt="GTown logo"></div>
   <h2>GOPAL AI</h2><p class="tag small">NEPSE Assistant</p>
+  <button type="button" class="social-btn" id="googleBtn">Continue with Google</button>
+  <button type="button" class="social-btn fb" id="fbBtn">Continue with Facebook</button>
+  <button type="button" class="social-btn" id="passkeyBtn">Use passkey (this device)</button>
+  <p class="auth-or">or use a local account</p>
   <div class="auth-tabs">
     <button type="button" id="authTabLogin">Login</button>
     <button type="button" id="authTabCreate" class="secondary">Create account</button>
   </div>
   <div class="auth-form" id="authLoginForm">
     <label for="loginId">Number / Email / User ID</label>
-    <input id="loginId" autocomplete="username" placeholder="Number, email वा @ID">
+    <input id="loginId" autocomplete="username" placeholder="Number, email or @ID">
     <label for="loginPass">Password</label>
     <input id="loginPass" type="password" autocomplete="current-password" placeholder="Password">
     <button type="button" id="loginBtn">Login</button>
+    <div style="text-align:center"><button type="button" class="link-btn" id="forgotLink">Forgot password?</button></div>
     <div class="auth-accts" id="authAccts"></div>
   </div>
   <div class="auth-form" id="authCreateForm" style="display:none">
-    <label for="caName">नाम</label>
-    <input id="caName" autocomplete="name" maxlength="40" placeholder="तपाईंको नाम">
-    <label for="caContact">Number वा Email</label>
-    <input id="caContact" autocomplete="username" maxlength="60" placeholder="Number वा email">
-    <label for="caId">User ID (@ बिना)</label>
+    <label for="caName">Name</label>
+    <input id="caName" autocomplete="name" maxlength="40" placeholder="Your name">
+    <label for="caContact">Number or Email</label>
+    <input id="caContact" autocomplete="username" maxlength="60" placeholder="Number or email">
+    <label for="caId">User ID (without @)</label>
     <input id="caId" maxlength="24" placeholder="e.g. gopalbashyal99">
     <label for="caPass">Password</label>
-    <input id="caPass" type="password" autocomplete="new-password" placeholder="कम्तीमा 4 अक्षर">
+    <input id="caPass" type="password" autocomplete="new-password" placeholder="At least 4 characters">
     <button type="button" id="createBtn">Create account</button>
+  </div>
+  <div class="auth-form" id="authForgotForm" style="display:none">
+    <label for="fgId">Number / Email / User ID</label>
+    <input id="fgId" autocomplete="username" placeholder="Number, email or @ID">
+    <label for="fgCode">Recovery code</label>
+    <input id="fgCode" placeholder="GT-XXXX-XXXX" autocomplete="off">
+    <label for="fgPass">New password</label>
+    <input id="fgPass" type="password" autocomplete="new-password" placeholder="At least 4 characters">
+    <button type="button" id="forgotBtn">Reset password</button>
+    <div style="text-align:center"><button type="button" class="link-btn" id="forgotBack">Back to login</button></div>
+    <p class="small">No recovery code? It was shown when the account was created. Without it, this local account cannot be reset — create a new account.</p>
+  </div>
+  <div class="recovery-box" id="recoveryBox" style="display:none">
+    <p class="small">Save your recovery code. You need it if you forget your password. It is shown only once.</p>
+    <b id="recoveryCode"></b>
+    <button type="button" id="recoveryDone" style="width:100%;margin-top:12px">I saved it — Enter</button>
   </div>
   <div class="auth-err" id="authErr"></div>
   <p class="small" style="text-align:center">Created by Gopal Bashyal · Gtowan Pvt. Ltd.</p>
@@ -140,8 +167,8 @@ body.auth-locked #authGate{display:flex}
   <section class="tab" id="tab-market">
     <div class="card">
       <h2>Market</h2>
-      <div class="empty" id="marketEmpty">Data load भएन — free live source उपलब्ध छैन।<br><span class="small">Fake price देखाइएको छैन। आफ्नो CSV import गरेर list हेर्न सकिन्छ।</span></div>
-      <div class="row" style="margin:10px 0"><button type="button" id="marketReload">Free EOD data load गर</button></div><label for="marketCsv">Import CSV (columns: symbol,name,ltp,change)</label>
+      <div class="empty" id="marketEmpty">No data loaded — no free live source is available.<br><span class="small">No fake price is shown. Import your CSV to see the list.</span></div>
+      <div class="row" style="margin:10px 0"><button type="button" id="marketReload">Load free EOD data</button></div><label for="marketCsv">Import CSV (columns: symbol,name,ltp,change)</label>
       <input type="file" id="marketCsv" accept=".csv,text/csv">
       <label for="marketSearch">Search symbol / name</label>
       <input id="marketSearch" type="search" placeholder="e.g. NABIL" autocomplete="off">
@@ -154,7 +181,7 @@ body.auth-locked #authGate{display:flex}
         <button type="button" class="secondary" id="marketNext">Next →</button>
       </div>
       <div class="row"><div><label>Min change %</label><input id="scrMin" type="number" step="0.1" placeholder="-15"></div><div><label>Max change %</label><input id="scrMax" type="number" step="0.1" placeholder="15"></div><div><label>Sort</label><select id="scrSort"><option value="">Default</option><option value="gain">Top gainers</option><option value="lose">Top losers</option><option value="price">Price high</option></select></div></div>
-      <h3 style="margin-top:14px">Heatmap (imported data)</h3><div class="heat" id="heatmap"><p class="small">CSV import गरेपछि देखिन्छ।</p></div>
+      <h3 style="margin-top:14px">Heatmap (imported data)</h3><div class="heat" id="heatmap"><p class="small">Shown after CSV import.</p></div>
       <p class="small">Imported data stays in this browser tab only. Always verify price in TMS / MeroShare before trading.</p>
     </div>
   </section>
@@ -182,32 +209,32 @@ body.auth-locked #authGate{display:flex}
   <section class="tab" id="tab-news">
     <div class="card">
       <h2>News</h2>
-      <div id="newsList"><p class="small">Free news load गर्दै…</p></div><button type="button" class="secondary" id="newsReload">News फेरि load गर</button>
-      <p class="small">Free RSS बाट आउँछ; source बन्द/ढिलो भए headline नआउन सक्छ। Fake news देखाइँदैन।</p>
+      <div id="newsList"><p class="small">Loading free news…</p></div><button type="button" class="secondary" id="newsReload">Reload news</button>
+      <p class="small">From free RSS; headlines may not load if the source is down or slow. No fake news is shown.</p>
       <p class="small">Check official announcements (company notice, SEBON, NEPSE) before any trade decision. Do not trade on rumour.</p>
     </div>
   </section>
 
   <!-- WATCH -->
-  <section class="tab" id="tab-watch"><div class="card"><h2>Watchlist ★</h2><p class="small">Saved in this browser only. Price तपाईंले हाल्ने हो — live होइन।</p>
+  <section class="tab" id="tab-watch"><div class="card"><h2>Watchlist ★</h2><p class="small">Saved in this browser only. You enter the price yourself — it is not live.</p>
   <div class="row"><div><label>Symbol</label><input id="wSymbol" maxlength="12" placeholder="NABIL"></div><div><label>Note / target</label><input id="wNote" maxlength="60" placeholder="Buy near 500"></div></div>
   <div class="row" style="margin-top:10px"><button type="button" id="wAdd">+ Add</button></div>
   <div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Symbol</th><th>Note</th><th></th></tr></thead><tbody id="watchBody"></tbody></table></div>
-  <div class="empty" id="watchEmpty">Watchlist खाली छ।</div></div></section>
+  <div class="empty" id="watchEmpty">Watchlist is empty.</div></div></section>
   <!-- PLAN -->
-  <section class="tab" id="tab-plan"><div class="card"><h2>Trade Plan & Diary</h2><p class="small">Plan पहिला, trade पछि। Saved in this browser only.</p>
+  <section class="tab" id="tab-plan"><div class="card"><h2>Trade Plan & Diary</h2><p class="small">Plan first, trade later. Saved in this browser only.</p>
   <div class="row"><div><label>Symbol</label><input id="pSymbol" maxlength="12"></div><div><label>Entry</label><input id="pEntry" type="number" step="0.01"></div><div><label>Stop-loss</label><input id="pStop" type="number" step="0.01"></div><div><label>Target</label><input id="pTarget" type="number" step="0.01"></div></div>
   <label>Reason / lesson</label><textarea id="pNote" rows="2" maxlength="300"></textarea>
-  <div class="result" id="planResult">Entry, stop-loss, target हाल्नुहोस्।</div>
+  <div class="result" id="planResult">Enter entry, stop-loss and target.</div>
   <div class="row" style="margin-top:10px"><button type="button" id="pSave">Save plan</button></div>
   <div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Date</th><th>Symbol</th><th>Entry</th><th>SL</th><th>Target</th><th>Note</th><th></th></tr></thead><tbody id="planBody"></tbody></table></div>
-  <div class="empty" id="planEmpty">Plan छैन।</div></div>
-  <div class="card"><h3>Price alert (local note)</h3><p class="small">यो page बन्द हुँदा alert आउँदैन — note मात्र हो, fake push छैन।</p>
+  <div class="empty" id="planEmpty">No plan yet.</div></div>
+  <div class="card"><h3>Price alert (local note)</h3><p class="small">No alert arrives when this page is closed — this is only a note, no fake push.</p>
   <div class="row"><div><label>Symbol</label><input id="aSymbol" maxlength="12"></div><div><label>Alert price</label><input id="aPrice" type="number" step="0.01"></div></div>
   <div class="row" style="margin-top:10px"><button type="button" class="secondary" id="aAdd">Save alert note</button></div><div id="alertList"></div></div></section>
   <!-- DEMO -->
   <section class="tab" id="tab-demo">
-    <div class="notice"><b>Demo Trade</b> · Price TMS/MeroShare मा जाँच्नुहोस्।</div>
+    <div class="notice"><b>Demo Trade</b> · Check the price in TMS/MeroShare.</div>
     <div class="grid">
       <div class="stat"><span>Cash</span><b id="demoCash">—</b></div>
       <div class="stat"><span>Holdings value (at your price)</span><b id="demoValue">—</b></div>
@@ -216,9 +243,9 @@ body.auth-locked #authGate{display:flex}
     <div class="card" style="margin-top:14px">
       <h2>Buy / Sell (demo)</h2>
       <div class="row">
-        <div><label for="dSymbol">Symbol</label><input id="dSymbol" placeholder="Symbol लेख्नुहोस्" maxlength="12" autocomplete="off"></div>
-        <div><label for="dPrice">Price (Rs.)</label><input id="dPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Price लेख्नुहोस्"></div>
-        <div><label for="dQty">Kitta (qty)</label><input id="dQty" type="number" min="1" step="1" inputmode="numeric" placeholder="Kitta लेख्नुहोस्"></div>
+        <div><label for="dSymbol">Symbol</label><input id="dSymbol" placeholder="Enter symbol" maxlength="12" autocomplete="off"></div>
+        <div><label for="dPrice">Price (Rs.)</label><input id="dPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Enter price"></div>
+        <div><label for="dQty">Kitta (qty)</label><input id="dQty" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter kitta"></div>
       </div>
       <div class="result" id="demoPreview">Type symbol, price and kitta to see kat-kut preview.</div>
       <div class="row" style="margin-top:12px">
@@ -283,8 +310,8 @@ body.auth-locked #authGate{display:flex}
     </div>
   <div class="card"><h2>Dividend calculator</h2><div class="row"><div><label>Kitta</label><input id="dvQty" type="number"></div><div><label>Dividend % (of Rs.100)</label><input id="dvPct" type="number" step="0.01"></div></div><div class="result" id="dvResult">Enter kitta and %.</div></div>
     <div class="card"><h2>Bonus / Right kitta</h2><div class="row"><div><label>Your kitta</label><input id="bnQty" type="number"></div><div><label>Ratio %</label><input id="bnPct" type="number" step="0.01"></div></div><div class="result" id="bnResult">Enter kitta and ratio.</div></div>
-    <div class="card"><h2>IPO amount</h2><div class="row"><div><label>Kitta apply</label><input id="ipoQty" type="number" value="10"></div><div><label>Price per kitta</label><input id="ipoPrice" type="number" value="100"></div></div><div class="result" id="ipoResult"></div><p class="small">धेरै kitta हाल्दा oversubscribed IPO मा chance बढ्दैन। Official notice हेर्नुहोस्।</p></div>
-    <div class="card"><h2>SIP / saving growth</h2><div class="row"><div><label>Monthly Rs.</label><input id="sipAmt" type="number"></div><div><label>Years</label><input id="sipYrs" type="number" step="0.5"></div><div><label>Expected return %/yr</label><input id="sipRet" type="number" step="0.1"></div></div><div class="result" id="sipResult">Estimate only, guarantee होइन।</div></div>
+    <div class="card"><h2>IPO amount</h2><div class="row"><div><label>Kitta apply</label><input id="ipoQty" type="number" value="10"></div><div><label>Price per kitta</label><input id="ipoPrice" type="number" value="100"></div></div><div class="result" id="ipoResult"></div><p class="small">Applying for more kitta does not raise your chance in an oversubscribed IPO. Read the official notice.</p></div>
+    <div class="card"><h2>SIP / saving growth</h2><div class="row"><div><label>Monthly Rs.</label><input id="sipAmt" type="number"></div><div><label>Years</label><input id="sipYrs" type="number" step="0.5"></div><div><label>Expected return %/yr</label><input id="sipRet" type="number" step="0.1"></div></div><div class="result" id="sipResult">Estimate only, not a guarantee.</div></div>
     <div class="card"><h2>Position size</h2><div class="row"><div><label>Capital Rs.</label><input id="psCap" type="number"></div><div><label>Risk %</label><input id="psRisk" type="number" step="0.1" value="1"></div><div><label>Entry</label><input id="psEntry" type="number" step="0.01"></div><div><label>Stop-loss</label><input id="psStop" type="number" step="0.01"></div></div><div class="result" id="psResult">Enter capital, entry, stop-loss.</div></div>
     <div class="card"><h2>Break-even / recovery</h2><div class="row"><div><label>Buy price</label><input id="beBuy" type="number" step="0.01"></div><div><label>Kitta</label><input id="beQty" type="number"></div><div><label>Now price</label><input id="beNow" type="number" step="0.01"></div></div><div class="result" id="beResult">Enter buy price, kitta, now price.</div></div>
   </section>
@@ -299,18 +326,18 @@ body.auth-locked #authGate{display:flex}
     <div class="card"><h3>6. Safety</h3><p>Never share TMS / MeroShare password, PIN or OTP with anyone. This page never asks for them.</p></div>
   </section>
 <section class="tab" id="tab-profile"><div class="card"><h2>Profile</h2>
-<p class="small">Profile यसै browser मा save हुन्छ।</p>
+<p class="small">Profile is saved in this browser only.</p>
 <div id="profileBox"></div>
 </div>
-<div class="card"><h3>Message (यसै device का profile बीच)</h3><label>कसलाई</label><select id="msgTo"></select><div id="msgList" style="margin:10px 0"></div>
-<div class="row"><div><input id="msgText" maxlength="500" placeholder="Message लेख्नुहोस्"></div><button type="button" id="msgSend">Send</button></div>
+<div class="card"><h3>Message (between profiles on this device)</h3><label>To</label><select id="msgTo"></select><div id="msgList" style="margin:10px 0"></div>
+<div class="row"><div><input id="msgText" maxlength="500" placeholder="Write a message"></div><button type="button" id="msgSend">Send</button></div>
 <p class="small">Contact: <a href="mailto:gtownoffcial@gmail.com">gtownoffcial@gmail.com</a></p></div></section>
 </main>
 
 <footer>
   Created by Gopal Bashyal, CEO &amp; Co-Founder · Gtowan Pvt. Ltd.<br>
   Contact: <a href="mailto:gtownoffcial@gmail.com">gtownoffcial@gmail.com</a><br>
-  <span class="small">Price live होइन — trade अघि TMS/MeroShare मा जाँच्नुहोस्।</span>
+  <span class="small">Price is not live — check in TMS/MeroShare before trading.</span>
 </footer>
 
 <nav aria-label="Main">
@@ -387,9 +414,9 @@ function demoInputs(){
   return{symbol,price,qty};
 }
 function validTrade(t){
-  if(!t.symbol)return "Symbol लेख्नुहोस्।";
-  if(!Number.isFinite(t.price)||t.price<=0)return "Price 0 भन्दा ठूलो हुनुपर्छ।";
-  if(!Number.isFinite(t.qty)||t.qty<1)return "Kitta कम्तीमा 1 हुनुपर्छ।";
+  if(!t.symbol)return "Enter a symbol.";
+  if(!Number.isFinite(t.price)||t.price<=0)return "Price must be above 0.";
+  if(!Number.isFinite(t.qty)||t.qty<1)return "Kitta must be at least 1.";
   return "";
 }
 function renderDemo(){
@@ -426,28 +453,28 @@ function updatePreview(){
 $("demoBuy").addEventListener("click",()=>{
   const t=demoInputs(),err=validTrade(t);if(err)return toast(err);
   const r=katKut("buy",t.price,t.qty);
-  if(r.net>demo.cash)return toast("Demo cash पुगेन। चाहिने "+fmt(r.net)+", छ "+fmt(demo.cash));
+  if(r.net>demo.cash)return toast("Not enough demo cash. Needed "+fmt(r.net)+", you have "+fmt(demo.cash));
   const h=demo.holdings[t.symbol]||{qty:0,avg:0};
   h.avg=(h.avg*h.qty+r.net)/(h.qty+t.qty);h.qty+=t.qty;
   demo.holdings[t.symbol]=h;demo.cash-=r.net;
   demo.trades.push({date:new Date().toISOString().slice(0,10),type:"BUY",symbol:t.symbol,qty:t.qty,price:t.price,net:r.net});
-  saveDemo();renderDemo();updatePreview();toast("Demo buy भयो: "+t.symbol+" "+t.qty+" kitta (असली order होइन)");
+  saveDemo();renderDemo();updatePreview();toast("Demo buy done: "+t.symbol+" "+t.qty+" kitta (not a real order)");
 });
 $("demoSell").addEventListener("click",()=>{
   const t=demoInputs(),err=validTrade(t);if(err)return toast(err);
   const h=demo.holdings[t.symbol];
-  if(!h||h.qty<t.qty)return toast("Demo मा "+t.symbol+" "+t.qty+" kitta छैन।");
+  if(!h||h.qty<t.qty)return toast("You do not hold "+t.qty+" kitta of "+t.symbol+" in demo.");
   const r=katKut("sell",t.price,t.qty,h.avg);
   demo.realised+=r.net-h.avg*t.qty;
   demo.cash+=r.net;h.qty-=t.qty;
   if(h.qty<=0)delete demo.holdings[t.symbol];
   demo.trades.push({date:new Date().toISOString().slice(0,10),type:"SELL",symbol:t.symbol,qty:t.qty,price:t.price,net:r.net});
-  saveDemo();renderDemo();updatePreview();toast("Demo sell भयो: "+t.symbol+" "+t.qty+" kitta (असली order होइन)");
+  saveDemo();renderDemo();updatePreview();toast("Demo sell done: "+t.symbol+" "+t.qty+" kitta (not a real order)");
 });
 $("demoReset").addEventListener("click",()=>{
-  if(!confirm("Demo reset गर्ने? Fake Rs. 1,00,000 बाट फेरि सुरु हुन्छ।"))return;
+  if(!confirm("Reset demo? It restarts with Rs. 1,00,000 practice money."))return;
   demo={cash:100000,holdings:{},trades:[],realised:0};
-  saveDemo();renderDemo();updatePreview();toast("Demo reset भयो।");
+  saveDemo();renderDemo();updatePreview();toast("Demo reset done.");
 });
 
 /* Market CSV + search + pagination */
@@ -471,7 +498,7 @@ $("marketPrev").addEventListener("click",()=>{if(marketPage>1){marketPage--;rend
 $("marketNext").addEventListener("click",()=>{marketPage++;renderMarket();});
 $("marketCsv").addEventListener("change",e=>{
   const f=e.target.files&&e.target.files[0];if(!f)return;
-  if(f.size>2*1024*1024)return toast("CSV धेरै ठूलो छ (2 MB भन्दा कम राख्नुहोस्)।");
+  if(f.size>2*1024*1024)return toast("CSV is too large (keep it under 2 MB).");
   f.text().then(text=>{
     const lines=text.split(/\r?\n/).filter(l=>l.trim());
     const start=/symbol/i.test(lines[0]||"")?1:0;
@@ -482,8 +509,8 @@ $("marketCsv").addEventListener("change",e=>{
       marketRows.push({symbol:p[0].toUpperCase().slice(0,12),name:(p[1]||"").slice(0,60),ltp:num(p[2]),change:num(p[3])});
     }
     marketPage=1;renderMarket();
-    toast(marketRows.length?marketRows.length+" shares import भयो।":"CSV मा data भेटिएन।");
-  }).catch(()=>toast("CSV पढ्न सकिएन।"));
+    toast(marketRows.length?marketRows.length+" shares imported.":"No data found in CSV.");
+  }).catch(()=>toast("Could not read the CSV."));
 });
 
 /* Chart */
@@ -532,15 +559,15 @@ function drawChart(){
 }
 $("chartCsv").addEventListener("change",e=>{
   const f=e.target.files&&e.target.files[0];if(!f)return;
-  if(f.size>2*1024*1024)return toast("CSV धेरै ठूलो छ (2 MB भन्दा कम राख्नुहोस्)।");
+  if(f.size>2*1024*1024)return toast("CSV is too large (keep it under 2 MB).");
   f.text().then(text=>{
     candles=parseOhlc(text);drawChart();
-    toast(candles.length?candles.length+" candles load भयो।":"CSV मा सही OHLC data भेटिएन।");
-  }).catch(()=>toast("CSV पढ्न सकिएन।"));
+    toast(candles.length?candles.length+" candles loaded.":"No valid OHLC data in CSV.");
+  }).catch(()=>toast("Could not read the CSV."));
 });
 $("chartDrawManual").addEventListener("click",()=>{
   candles=parseOhlc($("chartManual").value);drawChart();
-  toast(candles.length?candles.length+" candles कोरियो।":"सही row हाल्नुहोस्: date,open,high,low,close");
+  toast(candles.length?candles.length+" candles drawn.":"Enter valid rows: date,open,high,low,close");
 });
 $("chartSample").addEventListener("click",()=>{
   candles=[];let price=220;
@@ -549,7 +576,7 @@ $("chartSample").addEventListener("click",()=>{
     candles.push({date:"demo-"+(i+1),o:+o.toFixed(2),h:+(Math.max(o,c)+3).toFixed(2),l:+(Math.min(o,c)-3).toFixed(2),c:+c.toFixed(2)});
     price=c;
   }
-  drawChart();toast("Demo sample मात्र हो — असली price होइन।");
+  drawChart();toast("Demo sample only — not a real price.");
 });
 $("chartClear").addEventListener("click",()=>{candles=[];$("chartInfo").textContent="No data yet. Import CSV or load demo sample.";drawChart();});
 window.addEventListener("resize",()=>{if($("tab-chart").classList.contains("active"))drawChart();});
@@ -605,43 +632,43 @@ function loadList(k){try{const v=JSON.parse(localStorage.getItem(k)||"[]");retur
 function saveList(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast("Storage blocked.");}}
 let watch=loadList("gopalai_watch_v1"),plans=loadList("gopalai_plans_v1"),alerts=loadList("gopalai_alerts_v1");
 function renderWatch(){$("watchBody").innerHTML=watch.map((w,i)=>"<tr><td><b>"+esc(w.s)+"</b></td><td style='text-align:left'>"+esc(w.n)+"</td><td><button class='danger' data-wdel='"+i+"'>✕</button></td></tr>").join("");$("watchEmpty").style.display=watch.length?"none":"block";document.querySelectorAll("[data-wdel]").forEach(b=>b.onclick=()=>{watch.splice(+b.dataset.wdel,1);saveList("gopalai_watch_v1",watch);renderWatch();});}
-$("wAdd").addEventListener("click",()=>{const s=$("wSymbol").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");if(!s)return toast("Symbol लेख्नुहोस्।");if(watch.some(w=>w.s===s))return toast("पहिल्यै watchlist मा छ।");watch.push({s,n:$("wNote").value.trim().slice(0,60)});saveList("gopalai_watch_v1",watch);renderWatch();toast(s+" watchlist मा थपियो।");});
-function planCalc(){const e=num($("pEntry").value),s=num($("pStop").value),t=num($("pTarget").value);if(![e,s,t].every(v=>Number.isFinite(v)&&v>0)||e===s){$("planResult").textContent="Entry, stop-loss, target हाल्नुहोस्।";return;}$("planResult").innerHTML="Risk/kitta <b>"+fmt(Math.abs(e-s))+"</b> · Reward/kitta <b>"+fmt(Math.abs(t-e))+"</b> · R:R <b>1:"+(Math.abs(t-e)/Math.abs(e-s)).toFixed(2)+"</b>";}
+$("wAdd").addEventListener("click",()=>{const s=$("wSymbol").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");if(!s)return toast("Enter a symbol.");if(watch.some(w=>w.s===s))return toast("Already in watchlist.");watch.push({s,n:$("wNote").value.trim().slice(0,60)});saveList("gopalai_watch_v1",watch);renderWatch();toast(s+" added to watchlist.");});
+function planCalc(){const e=num($("pEntry").value),s=num($("pStop").value),t=num($("pTarget").value);if(![e,s,t].every(v=>Number.isFinite(v)&&v>0)||e===s){$("planResult").textContent="Enter entry, stop-loss and target.";return;}$("planResult").innerHTML="Risk/kitta <b>"+fmt(Math.abs(e-s))+"</b> · Reward/kitta <b>"+fmt(Math.abs(t-e))+"</b> · R:R <b>1:"+(Math.abs(t-e)/Math.abs(e-s)).toFixed(2)+"</b>";}
 ["pEntry","pStop","pTarget"].forEach(id=>$(id).addEventListener("input",planCalc));
 function renderPlans(){$("planBody").innerHTML=plans.slice().reverse().map((p,i)=>"<tr><td>"+esc(p.d)+"</td><td><b>"+esc(p.s)+"</b></td><td>"+p.e+"</td><td>"+p.sl+"</td><td>"+p.t+"</td><td style='text-align:left'>"+esc(p.n)+"</td><td><button class='danger' data-pdel='"+(plans.length-1-i)+"'>✕</button></td></tr>").join("");$("planEmpty").style.display=plans.length?"none":"block";document.querySelectorAll("[data-pdel]").forEach(b=>b.onclick=()=>{plans.splice(+b.dataset.pdel,1);saveList("gopalai_plans_v1",plans);renderPlans();});}
-$("pSave").addEventListener("click",()=>{const s=$("pSymbol").value.trim().toUpperCase();if(!s)return toast("Symbol लेख्नुहोस्।");plans.push({d:new Date().toISOString().slice(0,10),s,e:$("pEntry").value,sl:$("pStop").value,t:$("pTarget").value,n:$("pNote").value.trim().slice(0,120)});saveList("gopalai_plans_v1",plans);renderPlans();toast("Plan save भयो।");});
+$("pSave").addEventListener("click",()=>{const s=$("pSymbol").value.trim().toUpperCase();if(!s)return toast("Enter a symbol.");plans.push({d:new Date().toISOString().slice(0,10),s,e:$("pEntry").value,sl:$("pStop").value,t:$("pTarget").value,n:$("pNote").value.trim().slice(0,120)});saveList("gopalai_plans_v1",plans);renderPlans();toast("Plan saved.");});
 function renderAlerts(){$("alertList").innerHTML=alerts.map((a,i)=>"<p class='small'><b>"+esc(a.s)+"</b> @ Rs."+a.p+" <button class='danger' data-adel='"+i+"'>✕</button></p>").join("");document.querySelectorAll("[data-adel]").forEach(b=>b.onclick=()=>{alerts.splice(+b.dataset.adel,1);saveList("gopalai_alerts_v1",alerts);renderAlerts();});}
-$("aAdd").addEventListener("click",()=>{const s=$("aSymbol").value.trim().toUpperCase(),p=num($("aPrice").value);if(!s||!(p>0))return toast("Symbol र price हाल्नुहोस्।");alerts.push({s,p});saveList("gopalai_alerts_v1",alerts);renderAlerts();toast("Alert note save भयो (push आउँदैन)।");});
+$("aAdd").addEventListener("click",()=>{const s=$("aSymbol").value.trim().toUpperCase(),p=num($("aPrice").value);if(!s||!(p>0))return toast("Enter symbol and price.");alerts.push({s,p});saveList("gopalai_alerts_v1",alerts);renderAlerts();toast("Alert note saved (no push will arrive).");});
 function bindCalc(ids,fn){ids.forEach(id=>$(id).addEventListener("input",fn));fn();}
-bindCalc(["dvQty","dvPct"],()=>{const q=num($("dvQty").value),pc=num($("dvPct").value);$("dvResult").innerHTML=q>0&&pc>=0?"Cash dividend est: <b>"+fmt(q*pc)+"</b> (tax अघि)":"Enter kitta and %.";});
+bindCalc(["dvQty","dvPct"],()=>{const q=num($("dvQty").value),pc=num($("dvPct").value);$("dvResult").innerHTML=q>0&&pc>=0?"Cash dividend est: <b>"+fmt(q*pc)+"</b> (before tax)":"Enter kitta and %.";});
 bindCalc(["bnQty","bnPct"],()=>{const q=num($("bnQty").value),pc=num($("bnPct").value);$("bnResult").innerHTML=q>0&&pc>=0?"New kitta est: <b>"+Math.floor(q*pc/100)+"</b> · Total: <b>"+(q+Math.floor(q*pc/100))+"</b>":"Enter kitta and ratio.";});
 bindCalc(["ipoQty","ipoPrice"],()=>{const q=num($("ipoQty").value),p=num($("ipoPrice").value);$("ipoResult").innerHTML=q>0&&p>0?"Apply amount: <b>"+fmt(q*p)+"</b>":"Enter kitta and price.";});
-bindCalc(["sipAmt","sipYrs","sipRet"],()=>{const a=num($("sipAmt").value),y=num($("sipYrs").value),r=num($("sipRet").value)/100/12,n=Math.round(y*12);if(!(a>0&&n>0)){$("sipResult").textContent="Estimate only, guarantee होइन।";return;}const fv=r>0?a*((Math.pow(1+r,n)-1)/r)*(1+r):a*n;$("sipResult").innerHTML="You put: <b>"+fmt(a*n)+"</b><br>Estimated value: <b>"+fmt(fv)+"</b> (guarantee होइन)";});
+bindCalc(["sipAmt","sipYrs","sipRet"],()=>{const a=num($("sipAmt").value),y=num($("sipYrs").value),r=num($("sipRet").value)/100/12,n=Math.round(y*12);if(!(a>0&&n>0)){$("sipResult").textContent="Estimate only, not a guarantee.";return;}const fv=r>0?a*((Math.pow(1+r,n)-1)/r)*(1+r):a*n;$("sipResult").innerHTML="You put: <b>"+fmt(a*n)+"</b><br>Estimated value: <b>"+fmt(fv)+"</b> (not a guarantee)";});
 bindCalc(["psCap","psRisk","psEntry","psStop"],()=>{const c=num($("psCap").value),rk=num($("psRisk").value),e=num($("psEntry").value),s=num($("psStop").value);if(!(c>0&&e>0&&s>0&&e!==s)){$("psResult").textContent="Enter capital, entry, stop-loss.";return;}const kitta=Math.floor(c*rk/100/Math.abs(e-s));$("psResult").innerHTML="Risk amount: <b>"+fmt(c*rk/100)+"</b><br>Suggested kitta: <b>"+kitta+"</b> · Amount: <b>"+fmt(kitta*e)+"</b>";});
-bindCalc(["beBuy","beQty","beNow"],()=>{const b=num($("beBuy").value),q=num($("beQty").value),n=num($("beNow").value);if(!(b>0&&q>0&&n>0)){$("beResult").textContent="Enter buy price, kitta, now price.";return;}const need=(b/n-1)*100;$("beResult").innerHTML="Now value: <b>"+fmt(n*q)+"</b> · Profit/Loss: <b>"+fmt((n-b)*q)+"</b>"+(need>0?"<br>Break-even हुन <b>"+need.toFixed(2)+"%</b> बढ्नुपर्छ (kat-kut बाहेक)।":"<br>Break-even माथि छ।");});
+bindCalc(["beBuy","beQty","beNow"],()=>{const b=num($("beBuy").value),q=num($("beQty").value),n=num($("beNow").value);if(!(b>0&&q>0&&n>0)){$("beResult").textContent="Enter buy price, kitta, now price.";return;}const need=(b/n-1)*100;$("beResult").innerHTML="Now value: <b>"+fmt(n*q)+"</b> · Profit/Loss: <b>"+fmt((n-b)*q)+"</b>"+(need>0?"<br>Needs <b>"+need.toFixed(2)+"%</b> rise to break even (before kat-kut).":"<br>Above break-even.");});
 ["scrMin","scrMax","scrSort"].forEach(id=>$(id).addEventListener("input",()=>{marketPage=1;renderMarket();}));
 const _renderMarket=renderMarket;
-renderMarket=function(){const mn=num($("scrMin").value),mx=num($("scrMax").value);const keep=marketRows;marketRows=keep.filter(r=>(!Number.isFinite(mn)||r.change>=mn)&&(!Number.isFinite(mx)||r.change<=mx));const sort=$("scrSort").value;if(sort==="gain")marketRows=[...marketRows].sort((a,b)=>b.change-a.change);if(sort==="lose")marketRows=[...marketRows].sort((a,b)=>a.change-b.change);if(sort==="price")marketRows=[...marketRows].sort((a,b)=>b.ltp-a.ltp);_renderMarket();$("heatmap").innerHTML=keep.slice(0,60).map(r=>"<div style='background:"+(r.change>0?"#059669":r.change<0?"#e11d48":"#475569")+"'><b>"+esc(r.symbol)+"</b><br>"+(Number.isFinite(r.change)?r.change.toFixed(2)+"%":"—")+"</div>").join("")||"<p class='small'>CSV import गरेपछि देखिन्छ।</p>";marketRows=keep;};
+renderMarket=function(){const mn=num($("scrMin").value),mx=num($("scrMax").value);const keep=marketRows;marketRows=keep.filter(r=>(!Number.isFinite(mn)||r.change>=mn)&&(!Number.isFinite(mx)||r.change<=mx));const sort=$("scrSort").value;if(sort==="gain")marketRows=[...marketRows].sort((a,b)=>b.change-a.change);if(sort==="lose")marketRows=[...marketRows].sort((a,b)=>a.change-b.change);if(sort==="price")marketRows=[...marketRows].sort((a,b)=>b.ltp-a.ltp);_renderMarket();$("heatmap").innerHTML=keep.slice(0,60).map(r=>"<div style='background:"+(r.change>0?"#059669":r.change<0?"#e11d48":"#475569")+"'><b>"+esc(r.symbol)+"</b><br>"+(Number.isFinite(r.change)?r.change.toFixed(2)+"%":"—")+"</div>").join("")||"<p class='small'>Shown after CSV import.</p>";marketRows=keep;};
 const _draw=drawChart;
 drawChart=function(){_draw();if(candles.length<2)return;const cv=$("chartCanvas"),ctx=cv.getContext("2d");const closes=candles.map(c=>c.c);const ma=closes.map((_,i)=>i>=19?closes.slice(i-19,i+1).reduce((a,b)=>a+b,0)/20:null);let gains=0,losses=0;for(let i=Math.max(1,closes.length-14);i<closes.length;i++){const d=closes[i]-closes[i-1];if(d>0)gains+=d;else losses-=d;}const rsi=losses===0?100:100-100/(1+gains/losses);const hi=Math.max(...candles.map(c=>c.h)),lo=Math.min(...candles.map(c=>c.l));$("chartInfo").textContent+=" · MA20 "+(ma[ma.length-1]?ma[ma.length-1].toFixed(1):"—")+" · RSI14 "+rsi.toFixed(1)+" · High "+hi+" · Low "+lo;};
 renderWatch();renderPlans();renderAlerts();
 renderDemo();renderMarket();updatePreview();
 
 /* Free data + local profile */
-async function loadNews(){const box=$("newsList");box.innerHTML='<p class="small">Load गर्दै…</p>';
+async function loadNews(){const box=$("newsList");box.innerHTML='<p class="small">Loading…</p>';
  try{const rss="https://news.google.com/rss/search?q=NEPSE%20OR%20Nepal%20share%20market&hl=en-NP&gl=NP&ceid=NP:en";
  const r=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(rss));if(!r.ok)throw 0;
  const x=new DOMParser().parseFromString(await r.text(),"text/xml");const items=[...x.querySelectorAll("item")].slice(0,15);
  if(!items.length)throw 0;
  box.innerHTML=items.map(i=>'<p><a href="'+esc(i.querySelector("link")?.textContent||"#")+'" target="_blank" rel="noopener" style="color:var(--accent2)">'+esc(i.querySelector("title")?.textContent||"")+'</a><br><span class="small">'+esc(i.querySelector("pubDate")?.textContent||"")+'</span></p>').join("");
- }catch(e){box.innerHTML='<div class="empty">Free news अहिले load भएन। Fake news देखाइएको छैन।<br><a href="https://news.google.com/search?q=NEPSE" target="_blank" rel="noopener">Google News मा NEPSE हेर्नुहोस्</a></div>';}}
+ }catch(e){box.innerHTML='<div class="empty">Free news did not load right now. No fake news is shown.<br><a href="https://news.google.com/search?q=NEPSE" target="_blank" rel="noopener">See NEPSE on Google News</a></div>';}}
 $("newsReload").onclick=loadNews;loadNews();
-async function loadMarket(){const e=$("marketEmpty");e.innerHTML="Free EOD data load गर्दै…";
+async function loadMarket(){const e=$("marketEmpty");e.innerHTML="Loading free EOD data…";
  const urls=["https://www.nepalstock.com.np/api/nots/securityDailyTradeStat/58","https://nepse-data-api.herokuapp.com/data/todaysprice"];
  for(const u of urls){try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();const arr=Array.isArray(j)?j:(j.content||j.data||[]);
   const rows=arr.map(x=>({symbol:x.symbol||x.security?.symbol||"",name:x.securityName||x.companyName||x.security?.securityName||"",ltp:parseFloat(x.lastTradedPrice||x.ltp||x.closePrice)||NaN,change:parseFloat(x.percentageChange||x.percentChange)||NaN})).filter(x=>x.symbol);
-  if(rows.length){marketRows=rows;marketPage=1;renderMarket();e.innerHTML="Free EOD data आयो ("+rows.length+" share)। Live होइन — TMS/MeroShare मा जाँच्नुहोस्।";return;}}catch(err){}}
- e.innerHTML='Free EOD source ले browser बाट data दिएन (CORS/server limit)। Fake price देखाइएको छैन।<br><span class="small">CSV import गरेर हेर्न सकिन्छ, असली price TMS/MeroShare मा जाँच्नुहोस्।</span>';}
+  if(rows.length){marketRows=rows;marketPage=1;renderMarket();e.innerHTML="Free EOD data loaded ("+rows.length+" shares). Not live — check in TMS/MeroShare.";return;}}catch(err){}}
+ e.innerHTML='The free EOD source did not give data to the browser (CORS/server limit). No fake price is shown.<br><span class="small">Import a CSV to view, and check the real price in TMS/MeroShare.</span>';}
 $("marketReload").onclick=loadMarket;loadMarket();
 let profiles=[];try{profiles=JSON.parse(localStorage.getItem("gt_profiles")||"[]")}catch(e){}
 let curId="";let msgs=[];try{msgs=JSON.parse(localStorage.getItem("gt_msgs")||"[]")}catch(e){}
@@ -657,30 +684,73 @@ function authMode(create){$("authLoginForm").style.display=create?"none":"";$("a
 $("authTabLogin").onclick=()=>authMode(false);
 $("authTabCreate").onclick=()=>authMode(true);
 $("createBtn").onclick=async()=>{const name=$("caName").value.trim(),contact=$("caContact").value.trim(),id=$("caId").value.trim().toLowerCase().replace(/^@/,"").replace(/[^a-z0-9_.]/g,""),pass=$("caPass").value;
- if(!name||!contact||!id)return authErr("नाम, number/email र ID सबै लेख्नुहोस्।");
- if(pass.length<4)return authErr("Password कम्तीमा 4 अक्षर राख्नुहोस्।");
- if(profiles.some(p=>p.id===id))return authErr("यो ID छ — Login गर्नुहोस्।");
- if(profiles.some(p=>p.contact.toLowerCase()===contact.toLowerCase()))return authErr("यो number/email छ — Login गर्नुहोस्।");
- profiles.push({name,contact,id,pass:await hashPass(pass)});saveP();enterApp(id);toast("Account बन्यो: @"+id);};
+ if(!name||!contact||!id)return authErr("Enter name, number/email and ID.");
+ if(pass.length<4)return authErr("Password must be at least 4 characters.");
+ if(profiles.some(p=>p.id===id))return authErr("This ID exists — please log in.");
+ if(profiles.some(p=>p.contact.toLowerCase()===contact.toLowerCase()))return authErr("This number/email exists — please log in.");
+ const code=makeRecovery();profiles.push({name,contact,id,pass:await hashPass(pass),recovery:await hashPass(code)});saveP();
+ $("authLoginForm").style.display="none";$("authCreateForm").style.display="none";$("recoveryCode").textContent=code;$("recoveryBox").style.display="block";
+ $("recoveryDone").onclick=()=>{$("recoveryBox").style.display="none";enterApp(id);toast("Account created: @"+id);};};
 $("loginBtn").onclick=async()=>{const who=$("loginId").value.trim().toLowerCase().replace(/^@/,""),pass=$("loginPass").value;
- if(!who||!pass)return authErr("ID र password लेख्नुहोस्।");
+ if(!who||!pass)return authErr("Enter your ID and password.");
  const p=profiles.find(x=>x.id===who||x.contact.toLowerCase()===who);
- if(!p)return authErr("Account भेटिएन — Create account गर्नुहोस्।");
- if(!p.pass){if(pass.length<4)return authErr("Password कम्तीमा 4 अक्षर राख्नुहोस्।");p.pass=await hashPass(pass);saveP();}
- else if(p.pass!==await hashPass(pass))return authErr("Password मिलेन।");
+ if(!p)return authErr("Account not found — please create an account.");
+ if(!p.pass){if(pass.length<4)return authErr("Password must be at least 4 characters.");p.pass=await hashPass(pass);saveP();}
+ else if(p.pass!==await hashPass(pass))return authErr("Password does not match.");
  enterApp(p.id);toast("Welcome, "+p.name);};
 [$("loginPass"),$("caPass")].forEach(el=>el.addEventListener("keydown",e=>{if(e.key==="Enter")(el.id==="loginPass"?$("loginBtn"):$("createBtn")).click();}));
 try{$("authLogo").src=document.querySelector("header .logo img").src;}catch(e){}
 function renderProfile(){const cur=profiles.find(p=>p.id===curId);
- $("profileBox").innerHTML=cur?'<p><b>'+esc(cur.name)+'</b> @'+esc(cur.id)+'<br><span class="small">'+esc(cur.contact)+'</span></p><div class="row" style="margin-top:10px"><button type="button" class="secondary" id="logoutBtn">Logout</button></div>':'<p class="small">Login गर्नुहोस्।</p>';
- const lo=$("logoutBtn");if(lo)lo.onclick=()=>{showAuth();toast("Logout भयो।");};
- $("msgTo").innerHTML=profiles.filter(p=>p.id!==curId).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' @'+esc(p.id)+'</option>').join("")||'<option value="">अर्को profile छैन</option>';
+ $("profileBox").innerHTML=cur?'<p><b>'+esc(cur.name)+'</b> @'+esc(cur.id)+'<br><span class="small">'+esc(cur.contact)+'</span></p><div class="row" style="margin-top:10px"><button type="button" class="secondary" id="logoutBtn">Logout</button></div>':'<p class="small">Please log in.</p>';
+ const lo=$("logoutBtn");if(lo)lo.onclick=()=>{showAuth();toast("Logged out.");};
+ const pk=$("passkeySetupBtn");if(pk)pk.onclick=setupPasskey;
+ const rc=$("recoveryNewBtn");if(rc)rc.onclick=async()=>{const c=profiles.find(x=>x.id===curId);if(!c)return;const code=makeRecovery();c.recovery=await hashPass(code);saveP();$("profileNote").innerHTML="New recovery code (save it now, shown once): <b>"+code+"</b>";};
+ $("msgTo").innerHTML=profiles.filter(p=>p.id!==curId).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' @'+esc(p.id)+'</option>').join("")||'<option value="">No other profile</option>';
  renderMsgs();}
 function renderMsgs(){const to=$("msgTo").value;const list=msgs.filter(m=>(m.from===curId&&m.to===to)||(m.from===to&&m.to===curId));
- $("msgList").innerHTML=list.map(m=>'<div class="msg'+(m.from===curId?' me':'')+'">'+esc(m.text)+'</div>').join("")||'<p class="small">Message छैन।</p>';}
+ $("msgList").innerHTML=list.map(m=>'<div class="msg'+(m.from===curId?' me':'')+'">'+esc(m.text)+'</div>').join("")||'<p class="small">No messages yet.</p>';}
 $("msgTo").onchange=renderMsgs;
-$("msgSend").onclick=()=>{const to=$("msgTo").value,t=$("msgText").value.trim();if(!curId)return toast("पहिला login गर्नुहोस्।");if(!to)return toast("अर्को profile छैन।");if(!t)return;
+$("msgSend").onclick=()=>{const to=$("msgTo").value,t=$("msgText").value.trim();if(!curId)return toast("Please log in first.");if(!to)return toast("No other profile.");if(!t)return;
  msgs.push({from:curId,to,text:t,at:Date.now()});$("msgText").value="";saveP();renderMsgs();};
+
+/* Social / forgot / passkey (honest static limits) */
+function makeRecovery(){const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let r="";const b=new Uint8Array(8);crypto.getRandomValues(b);b.forEach(x=>r+=a[x%a.length]);return "GT-"+r.slice(0,4)+"-"+r.slice(4);}
+function socialMsg(name){authErr(name+" login is not available on this static page yet — it needs a server, so no fake login is shown. Please use a local account below.");}
+$("googleBtn").onclick=()=>socialMsg("Google");
+$("fbBtn").onclick=()=>socialMsg("Facebook");
+$("forgotLink").onclick=()=>{$("authLoginForm").style.display="none";$("authCreateForm").style.display="none";$("authForgotForm").style.display="";authErr("");};
+$("forgotBack").onclick=()=>{$("authForgotForm").style.display="none";authMode(false);};
+$("forgotBtn").onclick=async()=>{const who=$("fgId").value.trim().toLowerCase().replace(/^@/,""),code=$("fgCode").value.trim().toUpperCase(),pass=$("fgPass").value;
+ const pr=profiles.find(x=>x.id===who||x.contact.toLowerCase()===who);
+ if(!pr)return authErr("Account not found.");
+ if(!pr.recovery)return authErr("This account has no recovery code. Log in and create one in Profile, or create a new account.");
+ if(pr.recovery!==await hashPass(code))return authErr("Recovery code does not match.");
+ if(pass.length<4)return authErr("Password must be at least 4 characters.");
+ pr.pass=await hashPass(pass);const nc=makeRecovery();pr.recovery=await hashPass(nc);saveP();
+ $("authForgotForm").style.display="none";$("recoveryCode").textContent=nc;$("recoveryBox").style.display="block";
+ $("recoveryDone").onclick=()=>{$("recoveryBox").style.display="none";authMode(false);authErr("Password reset done. Log in with your new password.");};};
+function b64u(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function ub64u(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";return Uint8Array.from(atob(t),c=>c.charCodeAt(0));}
+function passkeyOK(){return !!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext);}
+async function setupPasskey(){const cur=profiles.find(x=>x.id===curId);if(!cur)return;
+ if(!passkeyOK()){$("profileNote").textContent="Passkey is not supported in this browser. Use password + recovery code.";return;}
+ try{const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
+  rp:{name:"GOPAL AI",id:location.hostname},user:{id:new TextEncoder().encode(cur.id),name:cur.contact,displayName:cur.name},
+  pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],timeout:60000,
+  authenticatorSelection:{residentKey:"preferred",userVerification:"preferred"},attestation:"none"}});
+  cur.passkeyId=b64u(cred.rawId);saveP();renderProfile();toast("Passkey is on for this device.");}
+ catch(e){$("profileNote").textContent="Passkey setup was cancelled or failed. Password login still works.";}}
+$("passkeyBtn").onclick=async()=>{
+ if(!passkeyOK())return authErr("Passkey is not supported in this browser. Use a local account below.");
+ const withPk=profiles.filter(x=>x.passkeyId);
+ if(!withPk.length)return authErr("No passkey on this device yet. Log in once, then set it up in Profile.");
+ try{const cred=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),timeout:60000,
+   rpId:location.hostname,userVerification:"preferred",
+   allowCredentials:withPk.map(x=>({type:"public-key",id:ub64u(x.passkeyId)}))}});
+  const pr=profiles.find(x=>x.passkeyId===b64u(cred.rawId));
+  if(!pr)return authErr("Passkey does not match any account on this device.");
+  enterApp(pr.id);toast("Welcome, "+pr.name);}
+ catch(e){authErr("Passkey unlock was cancelled or failed. Use password login below.");}};
 (function(){let sid="";try{sid=sessionStorage.getItem("gt_session")||"";}catch(e){}
  if(sid&&profiles.some(p=>p.id===sid))enterApp(sid);else{authMode(profiles.length===0);renderAuthAccts();}})();
 </script>
