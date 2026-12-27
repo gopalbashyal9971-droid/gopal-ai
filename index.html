@@ -59,9 +59,53 @@ body.light header{background:rgba(255,255,255,.95)}body.light nav{background:rgb
 #tab-plan table{min-width:560px}#tab-plan td{white-space:nowrap}#tab-plan td:nth-child(6){white-space:normal;min-width:110px}
 .msg{max-width:82%;padding:9px 12px;border-radius:14px;margin:6px 0;background:#1a2947;color:var(--text)}body.light .msg{background:#e2e8f0}.msg.me{margin-left:auto;background:#065f46;color:#fff}
 input::placeholder{opacity:.45}
+body.auth-locked header,body.auth-locked main,body.auth-locked footer,body.auth-locked nav{display:none}
+#authGate{display:none;min-height:100dvh;align-items:center;justify-content:center;padding:20px}
+body.auth-locked #authGate{display:flex}
+.auth-card{width:100%;max-width:400px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:26px 22px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.auth-card .logo{width:72px;height:72px;margin:0 auto 12px;border-radius:18px}
+.auth-card .logo img{width:72px;height:72px;border-radius:18px}
+.auth-card h2{text-align:center;margin:0;font-size:22px}
+.auth-card .tag{text-align:center;margin:4px 0 18px}
+.auth-tabs{display:flex;gap:8px;margin-bottom:8px}
+.auth-tabs button{flex:1}
+.auth-tabs button.secondary{opacity:.75}
+.auth-card>button,.auth-form>button{width:100%;margin-top:16px;padding:13px}
+.auth-err{color:var(--bad);font-size:13px;min-height:18px;margin-top:10px;text-align:center}
+.auth-accts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.auth-accts button{padding:8px 12px;font-size:13px}
 </style>
 </head>
-<body>
+<body class="auth-locked">
+<div id="authGate"><div class="auth-card">
+  <div class="logo"><img id="authLogo" alt="GTown logo"></div>
+  <h2>GOPAL AI</h2><p class="tag small">NEPSE Assistant</p>
+  <div class="auth-tabs">
+    <button type="button" id="authTabLogin">Login</button>
+    <button type="button" id="authTabCreate" class="secondary">Create account</button>
+  </div>
+  <div class="auth-form" id="authLoginForm">
+    <label for="loginId">Number / Email / User ID</label>
+    <input id="loginId" autocomplete="username" placeholder="Number, email वा @ID">
+    <label for="loginPass">Password</label>
+    <input id="loginPass" type="password" autocomplete="current-password" placeholder="Password">
+    <button type="button" id="loginBtn">Login</button>
+    <div class="auth-accts" id="authAccts"></div>
+  </div>
+  <div class="auth-form" id="authCreateForm" style="display:none">
+    <label for="caName">नाम</label>
+    <input id="caName" autocomplete="name" maxlength="40" placeholder="तपाईंको नाम">
+    <label for="caContact">Number वा Email</label>
+    <input id="caContact" autocomplete="username" maxlength="60" placeholder="Number वा email">
+    <label for="caId">User ID (@ बिना)</label>
+    <input id="caId" maxlength="24" placeholder="e.g. gopalbashyal99">
+    <label for="caPass">Password</label>
+    <input id="caPass" type="password" autocomplete="new-password" placeholder="कम्तीमा 4 अक्षर">
+    <button type="button" id="createBtn">Create account</button>
+  </div>
+  <div class="auth-err" id="authErr"></div>
+  <p class="small" style="text-align:center">Created by Gopal Bashyal · Gtowan Pvt. Ltd.</p>
+</div></div>
 <header>
   <div class="brand">
     <div class="logo"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5Ojf/2wBDAQoKCg0MDRoPDxo3JR8lNzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzf/wAARCACgAKADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDxCiiigAooxRQAUUUYoAKKdtpwQntQFyOjFTiJj2pfJYdqVyeZFfFFTGMjtTCtMdxlFKRikoGLSUUUAFFFFABRRRQAUUUUAFKBmgDNSKuaBNjQtPCVPHBlC2RwRwTya3tH8Mz3irPdE29u33eMvIP9kenuf1qW0jnq4iFKPNJ2Rz8Vu0jBVUlicAAZJrqNK8G39zhrhY7VD3nbB/75GT+lbD3ej+G0MUYCz45SL55j/vN/D9OPpWRP4t1G4bZp8KWwJ4IHmOfxPH5AVN29jz5YnE11+6jZd3/kdfpXgjRI1zeXNzcMOogiwPzNPvPDnhmMYWOVT/00ukX+lceuj+JtWO6dbtge9xIVH5Mak/4QfUsZlltk9ixP8hUcvdnK4Wfv19fL+mak/hrRJiRD5n/ALuNv6Vm3vgu3ALRXFzF6ebCGH5gj+VQt4F1FhmOW2f2DH/Cqx0DxNpZMlql0mO9tLn9FNUvJm1N62hiNfOxRvfC9/bjMJiul/wCmTfN/3ycH8s1iSRPG5SRWR14KsMEV0f8AwkupxHytQijuMHkumyQfiMfqDVyO+07WVEUqgyHgRzcMP91v8/Squ1udir4il/EjzLujjDRW/qfhyaFWls900a8tGR86fh3H0/KsEjFUmmdlKtCrHmg7iUUUUzUKKKKAClAzSVIi0Ax0aZq/aWjSsABTLSDewAFeteCPCqW2njV7+MHnEEZH3m9foKynOx52MxaoxMbQvDcFsEu9ZjjyEBWNgAI1H8Tds/X8ayfEviprq4e30bdHGTg3H8b/AO76D9T7dKl8aa4+oXTWNmxMAbDsvJlbP8vT16+lS2trZeEbFNQ1NFn1SQZgtz/yz9z/AI/gOeaUV1Z5dKDuq1dXm/hj2/rq+hS0vwgsdsNQ8Q3IsbXrtb/WP+Hb9T7VPN4w03SFMPhzTY0I4+0TDLH+v6/hXK6zrN7q9yZ7yUu3RVHCqPQDtWdtJrS3c9SOFdT3q7v5dP8Ag/P7jZvvFesXrMZb6YA/wodg/IYrKe8nkOXkZj6k5qMoRTSKeh2QpU4K0VYlW7lQ5V2H0NaNl4m1azI8i/nA/us25fyORWMaSiw5UoSVpK52B8Vwamgj1yxim7ebGMMPw/wIqnd6DFcRG40ecTx9TGT8w9v/AKxx+Nc4M1asryezlEsEhRh+RHoR3FLltsc/1X2etF28un3dPkbGka/NaSLBqG94lOFk/ji/xHt+VaWsaCmqRm800IZ2G7bH92ceq/7Xt3+vWu6W3iO2aSILDqEa/MvZ/wDPr278c1B4Z1dtHv8A7Lfbhal8OrDmJvX/ABFS+6OOcZXdWirTW67/ANf1qc4ykEgggjqDTSMV6N498PQTodX0tckAfaUHcHpIP6/UHua89dMGqjK6O/DYmOIpqcSKig0VR0jlFTxLzUSirMAyRSZE3odP4N0w6jqtvB0DNyT0A7n8q9D+IPiBbDSksrM7Ny+VEB/Cg+8fqen4mua+H6eTHc3Sj58CGP6tyf0GPxrD8S3T6v4le3gO4LILeL04OM/icn8awteR8/JOvi2n8MdX+n+Zc8O28FjaS69ffMkXEC/3m9R+PA/E9q5PVtQuNUvZLm4bLueg6KOwHsK6HxrdrELbSrfiG3QEgdyRx+nP/AjWFpVhLf3cUECb5JG2qtaLTU7sMlZ15bvbyXT/ADI7HTZruRUhjZ2Y4AAyTXSL4F1NUDTxpBkf8tnCn8uv6V6DoFpa+HrUR2aLJeMMSXO39F9B79TUGu3ttpqCbV7pIWcZVDlnYeu0c/iajnbeh5lXNqtSpyYdcx59N4Mu+f8ATbQfTef/AGWsjWfD82lWouJrq3cFwgVN2Sevce1dZN4z0QMQqXrD1ESj/wBmrmte1yz1fVrMuk402AjemBvbJyxxnHOAOvarjzdT0MJUx0qi9rG0f68x9r4Nvbi1hna5tojKgcRuH3AHkZwPTFSf8INe9r20/wDH/wD4mtz/AITjRSxZob7J7CJP/iqv6N4l0vV9QjsbWK6WWQMVMiKBwCezH0qXKaOeri8yinL2dkvTb7zlR4Gvv+fy0/8AH/8A4ml/4Qa//wCfy1/8f/8Aia9Na3S3tprmVWMcMbSMFGThRk4/KuVk8caGp/497/8A79p/8VSU5PY56OYZjXjzU43XyOTv9FvvDggvjcwsTJtXy92QcE85A44q3rFvFq2lrq9qAJEAWdB+Wfw4/Aj0o8X+JbDWbCC3sorhHSbexlVQMYI7E+tV/Bt6I71rSUBobhSCp7nB4/EZH4itNbXPSh7d0VXqq01v6HU/D7Ulu7R9PuwJGt1xtb/lpCeCp+mcfQ+1c14z0RtI1WaEKBEcNEQOGQjg/X1980unSHQPFCZbMcUu1j/ejPGfxU5r0H4jadHe+GrfUFVTNauYJD/snkf1/Osm+WfqZX9hiuaPwz1+Z4s4xTKnmXDGoK6D2k7okFWIDyKrCpEbBpMmSueneGJBZ6BBMeoE1yf+A5x/6BXLeD0NzriOxyUVnJPqeAfzatu2kx4VUD/oHS4/N6xPBD4vrgg8iIY/76Wsl1PFirU68urbX6GVrN39q1O5nPO+RiPpnj9K7P4cWp+yT37jksYYTjoOCx/HgfgfWvO5WyxNdXomuXumafaxWxjaEoWKOueSzZ561U0+WyOjMaU3hfZ0t3p8jtPE3iBfD+niWMK15MSsAYZC+rEe3H4kV5RqOpXF/O811M8sjnLO5yTWr401KbUriymlQIPIICqeM72z/IVzlEI2QZTgo4egm17z3AnNFes6Fpvh5NA0+41Cxst726MzyqMsccnnrUks/hGMbbfQ7a4f2gCr+Z/wpOrraxCzim5uKhLR26W/M8irqPhou/xlYr6iX/0W1dT5NheTIkehaZBGzYO2AFsfU1yHgGeS28TW00BAlSOUqSM8+W1Nvmizp+swxFCpZWsn+R7xe6fu0HU/l5+xy/8AoBr5yvU2SEV7TZ6vqE8V4by6d4xbSnYPlX7h7CvGL9g0zH3rKgmtGcWUtWajsUT1qxYzG3uopl+9G4Yfgc1XbrT4+orpPbkrqx1Xi+NY7+CZOkkePyJA/TbXcNfC98EzIx5kskl/4EuAf5GuG8Vk/ZtOLdfL6/8AAErc0yYjwvGGPWwm/nJWE1dI8KvH9zTfZ2/NHAXX+sP1qsetTztlzVc9a2R7kNhQaeh5FR0+PqKY2d/ogNzoFvGOrwz2/wCJ3Y/9CFYHg6bytXKt/HGR+WG/9lrofAyPcabcxqDugcTx5HBHAbH47a57Uojo3iRnRSI0lEkY9Y25A/I4rFbtHjU0pTrUer1MfUYTb3k8J6xyMv5GtLR3E1js/ihYg/7p5H65/OpvF9n5V6t1Gd0dwoIYdyAP5jB/GsWyunsrkSqNw6Op6Mp6itN0d/8AHoJrf9Tp7zSX1PSs2yl7i1JcIOrIfvY+mM/nXJSRtGcMCK7TTb4wFLuykJjzw44Kn0Poal1mDT9ac3Dg21y33niUFWPqV9fpSTscVHFyoy5Ki0/L1ONTUb6NVSO8uFVRhQJCAB6CtXw3qeoTa9p8Ml9ctG9wisrSsQQT0IzTx4YBf/kIR7fXyjn8v/r10GhaVYaVKs0Qaa5HSaUD5P8AdHY+/JpuxtXxmGhBtav0Ohs7cLNGQOhFeeeBBnxLar6rIP8Axxq7nUdattJsjc3B+YgiKMfekb29vU1w3gI48VWX/Ax/44anozzcAqkcHXlJdHb7mej6m4s7C47NJBKo/wC+Grx+Z9zZr0jxNfCe6uY42+SCCRPq205/w/CvMyc0qcbI6Mjg40XzbvX7xvU1PaxNLKiKMsxAA9zTETPSuq8E6S91qkcpTKQfvCT0z/D+uPyNaN2R6tetGnByYvjQBbm3gU/LHGf54H6KKuzSfZPDrIeClgFP1fH/AMXWdqqjVfEXkwHKPIEU+iDjP5Amn+KbofYSqjH2mbIX0RP/AK5H5Vn2R5vK5KlTfr/X4nKO2TUdKTmkrU9kKch5ptAoA7DwJrKaVrNvLcEm2JKSpnjY3B/x/Ctz4i6WGU3MGG+zHGV/iiJyD+BP5N7V51DKUIINdrousHULJbWUh7i3QhA3PmxY5X3wM/h9KxlG0uZHk4qjKnVVeHTf0G6Y9prnhx9Olbbe2/MTHuvb8s4PsR6VxlzBJBK8cilXQkMD2Na9/BLo99Hd2LsIGbMT9dp7o3uP1Fas1vb+JbTz7XbHfRr86E4De3+B/A9jVp29DSnNUXzr4Jfg/wCvxOTtbuezkL28hQkYYdQw9COhrXt9bgfAurZkP96B+P8Avk/41k3VrLbytHNGyOpwVYYINV+lVudk6VOrq0dpZaponW5uLwD0WBSf/QqjvvE9rCCul2zE9pLlgcf8BHH5k1yGTRmlymEcBRUuZ6k15dz3s5mupWlkP8THt6D0HtVjQ78aZqcV4Q37sNjaMnJUgfzqhRVHVKnGUHBrR6HRPrVq0MygTs8iMuSo6kH3rBRcmkUVcsrZ5pVRFLEnAAGSaT0Mo04UU+UtaXp8l3MkUaFmYgAAda9N1a2j8GeGhaMV/tC6XL4PKgjH6DI/E1H4etbTwdY/2pqgVr1l/cQd1P8Aj/L61yl5d3XijVpbi6lZYlO6aQdEXsB7noB/9esm+Znkzn9alf7KE0O1fypL3bma5Jgtl9v42/8AZfxb0rnvEV4l3qDCFt0MKiKMj+IDq34nJ/Guh1/U1srTZCBHPNH5UMan/UQ9M/U8j8WPcVxTHJq4q+p34WHPJ1X8hKKKKs7wooooAAcVNBPJBIskTlHQhlZTggjvUNFAmrnY2V9Bq1u6PGplYf6Ra9BJj+NPQjrgdPpkVkz2tzpMq3ljKzwA/LKo5TP8Ljt/I1jRyPE6vGzK6nKspwQfaugstbSXi7IimIwZguVk/wB9f69PbvUWa2OKVGVJtwV4vdGjFquma3CIdXjENwBhJl4/Xt9Dx6EVn6h4Wuov3lmRdREZBj+9j/d7/hmkutKhkAkiIt2blSPmib6EdP1/CoYpNX0kbojIIgclk+eM/XqPzoXkZw0/gyt5P9DJlt5I2KujKw6gjBpmw+ldVD4taRQt/ZQXC+4/xyP0qb+1/D8vMuj7T/s4/oRTu+xv7erH4ofc1/wDjwhPanx28kjBVUlj0AFdcuqeH0/1ej7j/tH/ABJqQeJjEMadp1vb++Of0Apcz7EPFVH8MPva/wCCZ+k+EdQu2DTRi2ixkvNwcfTr/SugivdG8MxkacBeXuMGZuin2I/kPzrPWDXddhZt0rR7gNuNkZ988LxWlp/hKKL95fv9pZRkxoSsS/7znGR+Q96hy7nDXqqX8eXyXX9X+RjompeJbp7ieQrADh52Hyr/ALKjufYfpWrfXenaBpYjMBaZhm3gY/ePeST1/wAgcUa14mtrFPI05Yp5UG1WC4hi/wB1f4j+n1rg7y4lup3nuJGllc5Z2OSTTSua0sPKvbnXLBbLq/Uju7iW6needy8jnLMe9QU402tT1kklZBRRRQMKKKKACiiigAoooAzQBZtb64tSfJlKqeqnlT9QeK1LXW0Vg0sLxP8A37d8fof8axo4mkcJGpZmOAoGSavR6VeMjyC3kKR/fYDIX6+n41Lt1OerTpS+I3UvNMuv9bJbOT/z8W+1v++gP61ah0/SJuQlj/wG7K/zasy18KazOCYbCZsJvPy9F9fp71XvNLv9PKi6geLcMruGNw9R61GnRnE6cG7QqNfM6600XRRhnWxA/wBq7J/k1dDYDwlpyh5rqzUrziC33t+bf415I00i/wAR/Oo2uH7sal02+pDwM5vWo7Hq2seONHgUjTbSSdhwHuX4H/AR/jXDa14ovdTjaKd18vdlUUbVX6Acf1rnGmJ71Gzk96qNJI6KGAp0ne2pLJKWPJqEmmlqStTvSsBOaKKKBhRRRQAUUUUAFFFFABRRRQBraW5h0rUZ4jicKsYYdVVjzj69KZo63UzTi0nSMiB/MDEjMePm7c1Rt7iS3ZjGQQy7WVhkMPQ1LbXzWrSNbxohkQxtkk/KeoFJowlTl71t2dD4T1OUNrbySsWk0yVM569P8Kz0f/iQNeXDPM4n8mCMsdqcbmY+vsPrWdYXrWQm2Ro/nRmNtxP3T16GmxXbx28lsyh4HYMUPZh3B9aXLqT7KXO2trr/AIJ0ulWukzNYS3cDbL6OSLb5jARTr91hzkqeODVaSzs5fDu6O18vU7e5C3HzMQYySAcZ4+YYNYct7LJ5AGESD/VIvRec5+uasTavcyXd5cfKrXalZFHQA+n5UuVk+zqp3T/q+33fkX1i0ufT9Uu0tWQwSRiBfNbBUnHPfnGfxqnqsFstnYXdtF5RuI23xhiQCrYyM881WhvTFYz2giQrMQWYk5GOmOcUXF6Z7S3tzEiiAEKwJyc8nNOzuUoVFO99L/hb/Mq0UUVR0hRRRQAUUUUAf//Z" alt="GTown logo"></div>
@@ -75,36 +119,20 @@ input::placeholder{opacity:.45}
 <main>
   <!-- HOME -->
   <section class="tab active" id="tab-home">
-    <div class="notice"><b>Honest limit:</b> This is a static copy. Free data here is <b>not real live data</b>. No live market feed is connected, so no fake price is shown. Import your own CSV in Market / Chart, or use Demo &amp; Tools below.</div>
-    <div class="hero"><h2>GOPAL AI</h2><p>NEPSE Assistant · Market · Chart · Demo · Tools</p><span class="chip">Static copy</span><span class="chip">Not live data</span><span class="chip">Demo practice</span></div>
+    <div class="hero"><h2>GOPAL AI</h2><p>NEPSE Assistant · Market · Chart · Demo · Tools</p><span class="chip">Demo practice</span></div>
     <div class="tilegrid">
       <button class="tile" data-goto="market"><span class="ic">▦</span><b>Market</b><span>CSV list · screener</span></button>
       <button class="tile" data-goto="chart"><span class="ic">📈</span><b>Chart</b><span>Candle · MA · RSI</span></button>
       <button class="tile" data-goto="watch"><span class="ic">★</span><b>Watchlist</b><span>Saved shares</span></button>
-      <button class="tile" data-goto="demo"><span class="ic">◉</span><b>Demo</b><span>Fake Rs.1,00,000</span></button>
+      <button class="tile" data-goto="demo"><span class="ic">◉</span><b>Demo</b><span>Practice trading</span></button>
       <button class="tile" data-goto="tools"><span class="ic">⚙</span><b>Tools</b><span>10 calculators</span></button>
       <button class="tile" data-goto="plan"><span class="ic">✎</span><b>Plan</b><span>Diary · alerts</span></button>
     </div>
     <div class="grid">
-      <div class="stat"><span>Market data</span><b class="warn">Not live</b><span>Free live source not connected</span></div>
-      <div class="stat"><span>Demo cash</span><b id="homeCash">Rs. 1,00,000</b><span>Fake money · practice only</span></div>
+      <div class="stat"><span>Market</span><b>NEPSE</b><span>Chart · Demo · Tools</span></div>
+      <div class="stat"><span>Demo balance</span><b id="homeCash">Rs. 1,00,000</b><span>Practice account</span></div>
       <div class="stat"><span>Demo holdings</span><b id="homeHoldings">0</b><span>Saved in this browser</span></div>
-      <div class="stat"><span>Demo trades</span><b id="homeTrades">0</b><span>Not a real order</span></div>
-    </div>
-    <div class="card" style="margin-top:14px">
-      <h2>Start here</h2>
-      <p>Market list, chart, demo trading, kat-kut / WACC / forex calculators and learning — all in one light page.</p>
-      <div class="row">
-        <button type="button" data-goto="demo">Demo Trading</button>
-        <button type="button" class="secondary" data-goto="tools">Calculators</button>
-        <button type="button" class="secondary" data-goto="chart">Chart</button>
-        <button type="button" class="secondary" data-goto="learn">Learn</button>
-      </div>
-    </div>
-    <div class="card">
-      <h2>What does not work here</h2>
-      <p>GitHub Pages cannot run the private Muse backend. So Golu AI chat, real account / message / role, passcode security, background data refresh and private data do <b>not</b> work in this copy — and no fake version of them is shown.</p>
-      <p class="small">If the repository stays private, free GitHub Pages will not run. Making it public is the owner's decision.</p>
+      <div class="stat"><span>Demo trades</span><b id="homeTrades">0</b><span>Saved trades</span></div>
     </div>
   </section>
 
@@ -179,7 +207,7 @@ input::placeholder{opacity:.45}
   <div class="row" style="margin-top:10px"><button type="button" class="secondary" id="aAdd">Save alert note</button></div><div id="alertList"></div></div></section>
   <!-- DEMO -->
   <section class="tab" id="tab-demo">
-    <div class="notice"><b>Demo only:</b> Fake Rs. 1,00,000. This is <b>not</b> a real order. Price you type yourself — verify real price in TMS / MeroShare.</div>
+    <div class="notice"><b>Demo Trade</b> · Price TMS/MeroShare मा जाँच्नुहोस्।</div>
     <div class="grid">
       <div class="stat"><span>Cash</span><b id="demoCash">—</b></div>
       <div class="stat"><span>Holdings value (at your price)</span><b id="demoValue">—</b></div>
@@ -271,18 +299,18 @@ input::placeholder{opacity:.45}
     <div class="card"><h3>6. Safety</h3><p>Never share TMS / MeroShare password, PIN or OTP with anyone. This page never asks for them.</p></div>
   </section>
 <section class="tab" id="tab-profile"><div class="card"><h2>Profile</h2>
-<p class="small">यो static GitHub page हो — Facebook/Gmail login यहाँ साँच्चै हुँदैन, fake login बनाइएको छैन। Number/email ले यसै browser मा local profile/ID बनाउन मिल्छ। अर्को phone मा यो profile/message देखिँदैन; असली login/message का लागि server चाहिन्छ।</p>
+<p class="small">Profile यसै browser मा save हुन्छ।</p>
 <div id="profileBox"></div>
-<div class="row"><div><label>नाम</label><input id="pfName" maxlength="40"></div><div><label>Number वा Email</label><input id="pfContact" maxlength="60"></div><div><label>User ID (@ बिना)</label><input id="pfId" maxlength="24"></div></div>
-<div class="row" style="margin-top:10px"><button type="button" id="pfCreate">Profile / ID बनाऊ</button></div></div>
+</div>
 <div class="card"><h3>Message (यसै device का profile बीच)</h3><label>कसलाई</label><select id="msgTo"></select><div id="msgList" style="margin:10px 0"></div>
 <div class="row"><div><input id="msgText" maxlength="500" placeholder="Message लेख्नुहोस्"></div><button type="button" id="msgSend">Send</button></div>
 <p class="small">Contact: <a href="mailto:gtownoffcial@gmail.com">gtownoffcial@gmail.com</a></p></div></section>
 </main>
 
 <footer>
-  GOPAL AI - NEPSE Assistant · Created by Gopal Bashyal, CEO &amp; Co-Founder · Gtowan Pvt. Ltd.<br>
-  Contact: <a href="mailto:gtownoffcial@gmail.com">gtownoffcial@gmail.com</a><br>Static copy only. Not financial advice. Free data is not live; verify in TMS / MeroShare before trading.
+  Created by Gopal Bashyal, CEO &amp; Co-Founder · Gtowan Pvt. Ltd.<br>
+  Contact: <a href="mailto:gtownoffcial@gmail.com">gtownoffcial@gmail.com</a><br>
+  <span class="small">Price live होइन — trade अघि TMS/MeroShare मा जाँच्नुहोस्।</span>
 </footer>
 
 <nav aria-label="Main">
@@ -616,22 +644,45 @@ async function loadMarket(){const e=$("marketEmpty");e.innerHTML="Free EOD data 
  e.innerHTML='Free EOD source ले browser बाट data दिएन (CORS/server limit)। Fake price देखाइएको छैन।<br><span class="small">CSV import गरेर हेर्न सकिन्छ, असली price TMS/MeroShare मा जाँच्नुहोस्।</span>';}
 $("marketReload").onclick=loadMarket;loadMarket();
 let profiles=[];try{profiles=JSON.parse(localStorage.getItem("gt_profiles")||"[]")}catch(e){}
-let curId=localStorage.getItem("gt_cur")||"";let msgs=[];try{msgs=JSON.parse(localStorage.getItem("gt_msgs")||"[]")}catch(e){}
-function saveP(){localStorage.setItem("gt_profiles",JSON.stringify(profiles));localStorage.setItem("gt_cur",curId);localStorage.setItem("gt_msgs",JSON.stringify(msgs));}
+let curId="";let msgs=[];try{msgs=JSON.parse(localStorage.getItem("gt_msgs")||"[]")}catch(e){}
+function saveP(){try{localStorage.setItem("gt_profiles",JSON.stringify(profiles));localStorage.setItem("gt_msgs",JSON.stringify(msgs));}catch(e){}}
+async function hashPass(t){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("gtown:"+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}catch(e){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return "x"+h;}}
+function authErr(t){$("authErr").textContent=t||"";}
+function enterApp(id){curId=id;try{sessionStorage.setItem("gt_session",id);}catch(e){}document.body.classList.remove("auth-locked");authErr("");renderProfile();}
+function showAuth(){curId="";try{sessionStorage.removeItem("gt_session");}catch(e){}document.body.classList.add("auth-locked");renderAuthAccts();}
+function renderAuthAccts(){$("authAccts").innerHTML=profiles.map(p=>'<button type="button" class="secondary" data-acct="'+esc(p.id)+'">'+esc(p.name)+' @'+esc(p.id)+'</button>').join("");
+ document.querySelectorAll("[data-acct]").forEach(b=>b.onclick=()=>{$("loginId").value=b.dataset.acct;$("loginPass").focus();});}
+function authMode(create){$("authLoginForm").style.display=create?"none":"";$("authCreateForm").style.display=create?"":"none";
+ $("authTabLogin").className=create?"secondary":"";$("authTabCreate").className=create?"":"secondary";authErr("");}
+$("authTabLogin").onclick=()=>authMode(false);
+$("authTabCreate").onclick=()=>authMode(true);
+$("createBtn").onclick=async()=>{const name=$("caName").value.trim(),contact=$("caContact").value.trim(),id=$("caId").value.trim().toLowerCase().replace(/^@/,"").replace(/[^a-z0-9_.]/g,""),pass=$("caPass").value;
+ if(!name||!contact||!id)return authErr("नाम, number/email र ID सबै लेख्नुहोस्।");
+ if(pass.length<4)return authErr("Password कम्तीमा 4 अक्षर राख्नुहोस्।");
+ if(profiles.some(p=>p.id===id))return authErr("यो ID छ — Login गर्नुहोस्।");
+ if(profiles.some(p=>p.contact.toLowerCase()===contact.toLowerCase()))return authErr("यो number/email छ — Login गर्नुहोस्।");
+ profiles.push({name,contact,id,pass:await hashPass(pass)});saveP();enterApp(id);toast("Account बन्यो: @"+id);};
+$("loginBtn").onclick=async()=>{const who=$("loginId").value.trim().toLowerCase().replace(/^@/,""),pass=$("loginPass").value;
+ if(!who||!pass)return authErr("ID र password लेख्नुहोस्।");
+ const p=profiles.find(x=>x.id===who||x.contact.toLowerCase()===who);
+ if(!p)return authErr("Account भेटिएन — Create account गर्नुहोस्।");
+ if(!p.pass){if(pass.length<4)return authErr("Password कम्तीमा 4 अक्षर राख्नुहोस्।");p.pass=await hashPass(pass);saveP();}
+ else if(p.pass!==await hashPass(pass))return authErr("Password मिलेन।");
+ enterApp(p.id);toast("Welcome, "+p.name);};
+[$("loginPass"),$("caPass")].forEach(el=>el.addEventListener("keydown",e=>{if(e.key==="Enter")(el.id==="loginPass"?$("loginBtn"):$("createBtn")).click();}));
+try{$("authLogo").src=document.querySelector("header .logo img").src;}catch(e){}
 function renderProfile(){const cur=profiles.find(p=>p.id===curId);
- $("profileBox").innerHTML=cur?'<p><b>'+esc(cur.name)+'</b> @'+esc(cur.id)+'<br><span class="small">'+esc(cur.contact)+'</span></p>':'<p class="small">Profile छैन — तल बनाउनुहोस्।</p>';
+ $("profileBox").innerHTML=cur?'<p><b>'+esc(cur.name)+'</b> @'+esc(cur.id)+'<br><span class="small">'+esc(cur.contact)+'</span></p><div class="row" style="margin-top:10px"><button type="button" class="secondary" id="logoutBtn">Logout</button></div>':'<p class="small">Login गर्नुहोस्।</p>';
+ const lo=$("logoutBtn");if(lo)lo.onclick=()=>{showAuth();toast("Logout भयो।");};
  $("msgTo").innerHTML=profiles.filter(p=>p.id!==curId).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' @'+esc(p.id)+'</option>').join("")||'<option value="">अर्को profile छैन</option>';
  renderMsgs();}
 function renderMsgs(){const to=$("msgTo").value;const list=msgs.filter(m=>(m.from===curId&&m.to===to)||(m.from===to&&m.to===curId));
  $("msgList").innerHTML=list.map(m=>'<div class="msg'+(m.from===curId?' me':'')+'">'+esc(m.text)+'</div>').join("")||'<p class="small">Message छैन।</p>';}
-$("pfCreate").onclick=()=>{const name=$("pfName").value.trim(),contact=$("pfContact").value.trim(),id=$("pfId").value.trim().toLowerCase().replace(/[^a-z0-9_.]/g,"");
- if(!name||!contact||!id)return toast("नाम, number/email र ID सबै लेख्नुहोस्।");
- if(profiles.some(p=>p.id===id)){curId=id;saveP();renderProfile();return toast("त्यो ID छ — त्यही profile खुल्यो।");}
- profiles.push({name,contact,id});curId=id;saveP();renderProfile();toast("Profile बन्यो: @"+id);};
 $("msgTo").onchange=renderMsgs;
-$("msgSend").onclick=()=>{const to=$("msgTo").value,t=$("msgText").value.trim();if(!curId)return toast("पहिला profile बनाउनुहोस्।");if(!to)return toast("अर्को profile बनाउनुहोस्।");if(!t)return;
+$("msgSend").onclick=()=>{const to=$("msgTo").value,t=$("msgText").value.trim();if(!curId)return toast("पहिला login गर्नुहोस्।");if(!to)return toast("अर्को profile छैन।");if(!t)return;
  msgs.push({from:curId,to,text:t,at:Date.now()});$("msgText").value="";saveP();renderMsgs();};
-renderProfile();
+(function(){let sid="";try{sid=sessionStorage.getItem("gt_session")||"";}catch(e){}
+ if(sid&&profiles.some(p=>p.id===sid))enterApp(sid);else{authMode(profiles.length===0);renderAuthAccts();}})();
 </script>
 </body>
 </html>
