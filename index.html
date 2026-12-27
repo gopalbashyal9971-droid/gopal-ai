@@ -80,16 +80,46 @@ body.auth-locked #authGate{display:flex}
 .link-btn{background:none;border:0;color:var(--accent2);padding:6px;font-size:13px;width:auto}
 .recovery-box{border:1px dashed var(--warn);border-radius:12px;padding:14px;margin-top:14px;text-align:center}
 .recovery-box b{font-size:18px;letter-spacing:1px}
+
+/* Login screen — clean professional */
+body.auth-locked{padding-bottom:0;background:radial-gradient(700px 420px at 50% -8%,rgba(45,212,191,.16),transparent 62%),radial-gradient(600px 380px at 90% 110%,rgba(56,189,248,.12),transparent 60%),var(--bg)}
+#authGate{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.auth-card{max-width:392px;border-radius:24px;padding:30px 24px 22px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015)),var(--card);border:1px solid rgba(148,184,255,.18);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.auth-card .logo{width:64px;height:64px;margin:0 auto 14px;border-radius:18px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.auth-card .logo img{width:64px;height:64px;border-radius:18px;object-fit:cover}
+.auth-card h2{font-size:23px;letter-spacing:.14em;font-weight:800}
+.auth-card .tag{margin:5px 0 0;color:var(--accent);font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:700}
+.auth-welcome{text-align:center;color:var(--muted);font-size:14px;margin:14px 0 18px}
+.social-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;padding:13px 16px;border-radius:13px;font-size:15px;font-weight:650;background:#fff;color:#111827;border:1px solid #e5e7eb;transition:transform .12s,box-shadow .12s}
+.social-btn:hover{box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.social-btn.fb{background:#1877f2;color:#fff;border-color:#1877f2}
+.soc-ic{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-weight:800;font-size:14px;line-height:1;flex:0 0 22px}
+.soc-ic.g{background:#fff;color:#4285f4;border:1px solid #e5e7eb}
+.soc-ic.f{background:#fff;color:#1877f2;font-size:16px}
+.auth-or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:18px 0 14px}
+.auth-or:before,.auth-or:after{content:"";flex:1;height:1px;background:var(--line)}
+.auth-tabs{display:flex;gap:4px;margin:0 0 6px;padding:4px;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:13px}
+.auth-tabs button{flex:1;padding:10px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121a}
+.auth-tabs button.secondary{background:transparent;color:var(--muted);border:0;opacity:1}
+.auth-form label{font-size:12.5px;font-weight:600;color:var(--muted);margin:14px 0 6px}
+.auth-form input{padding:13px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.auth-form input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(45,212,191,.18)}
+.auth-form>button{width:100%;margin-top:18px;padding:14px;border-radius:13px;font-size:15px}
+.link-btn{margin-top:6px;color:var(--accent2);font-weight:600}
+.auth-err{margin-top:12px}
+.auth-err:empty{display:none}
+.auth-foot{text-align:center;color:var(--muted);font-size:11.5px;margin:18px 0 0;opacity:.8}
+.auth-accts{margin-top:10px}
+@media(max-width:420px){.auth-card{padding:26px 20px 20px;border-radius:22px}}
 </style>
 </head>
 <body class="auth-locked">
 <div id="authGate"><div class="auth-card">
   <div class="logo"><img id="authLogo" alt="GTown logo"></div>
-  <h2>GOPAL AI</h2><p class="tag small">NEPSE Assistant</p>
-  <button type="button" class="social-btn" id="googleBtn">Continue with Google</button>
-  <button type="button" class="social-btn fb" id="fbBtn">Continue with Facebook</button>
-  <button type="button" class="social-btn" id="passkeyBtn">Use passkey (this device)</button>
-  <p class="auth-or">or use email / local account</p>
+  <h2>GOPAL AI</h2><p class="tag small">NEPSE Assistant</p><p class="auth-welcome">Welcome back</p>
+  <button type="button" class="social-btn" id="googleBtn"><span class="soc-ic g">G</span><span>Continue with Google</span></button>
+  <button type="button" class="social-btn fb" id="fbBtn"><span class="soc-ic f">f</span><span>Continue with Facebook</span></button>
+  <div class="auth-or"><span>or</span></div>
   <div class="auth-tabs">
     <button type="button" id="authTabLogin">Login</button>
     <button type="button" id="authTabCreate" class="secondary">Create account</button>
@@ -131,7 +161,7 @@ body.auth-locked #authGate{display:flex}
     <button type="button" id="recoveryDone" style="width:100%;margin-top:12px">I saved it — Enter</button>
   </div>
   <div class="auth-err" id="authErr"></div>
-  <p class="small" style="text-align:center">Created by Gopal Bashyal · Gtowan Pvt. Ltd.</p>
+  <p class="auth-foot">Created by Gopal Bashyal · Gtowan Pvt. Ltd.</p>
 </div></div>
 <header>
   <div class="brand">
@@ -807,17 +837,6 @@ async function setupPasskey(){const cur=profiles.find(x=>x.id===curId);if(!cur)r
   authenticatorSelection:{residentKey:"preferred",userVerification:"preferred"},attestation:"none"}});
   cur.passkeyId=b64u(cred.rawId);saveP();renderProfile();toast("Passkey is on for this device.");}
  catch(e){$("profileNote").textContent="Passkey setup was cancelled or failed. Password login still works.";}}
-$("passkeyBtn").onclick=async()=>{
- if(!passkeyOK())return authErr("Passkey is not supported in this browser. Use a local account below.");
- const withPk=profiles.filter(x=>x.passkeyId);
- if(!withPk.length)return authErr("No passkey on this device yet. Log in once, then set it up in Profile.");
- try{const cred=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),timeout:60000,
-   rpId:location.hostname,userVerification:"preferred",
-   allowCredentials:withPk.map(x=>({type:"public-key",id:ub64u(x.passkeyId)}))}});
-  const pr=profiles.find(x=>x.passkeyId===b64u(cred.rawId));
-  if(!pr)return authErr("Passkey does not match any account on this device.");
-  enterApp(pr.id);toast("Welcome, "+pr.name);}
- catch(e){authErr("Passkey unlock was cancelled or failed. Use password login below.");}};
 (function(){let sid="";try{sid=sessionStorage.getItem("gt_session")||"";}catch(e){}
  if(sid&&profiles.some(p=>p.id===sid))enterApp(sid);else{authMode(profiles.length===0);renderAuthAccts();}})();
 </script>
