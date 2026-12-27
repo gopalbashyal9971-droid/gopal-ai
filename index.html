@@ -89,7 +89,7 @@ body.auth-locked #authGate{display:flex}
   <button type="button" class="social-btn" id="googleBtn">Continue with Google</button>
   <button type="button" class="social-btn fb" id="fbBtn">Continue with Facebook</button>
   <button type="button" class="social-btn" id="passkeyBtn">Use passkey (this device)</button>
-  <p class="auth-or">or use a local account</p>
+  <p class="auth-or">or use email / local account</p>
   <div class="auth-tabs">
     <button type="button" id="authTabLogin">Login</button>
     <button type="button" id="authTabCreate" class="secondary">Create account</button>
@@ -326,7 +326,7 @@ body.auth-locked #authGate{display:flex}
     <div class="card"><h3>6. Safety</h3><p>Never share TMS / MeroShare password, PIN or OTP with anyone. This page never asks for them.</p></div>
   </section>
 <section class="tab" id="tab-profile"><div class="card"><h2>Profile</h2>
-<p class="small">Profile is saved in this browser only.</p>
+<p class="small">Google / email profile is saved on the free server. Local profile stays in this browser.</p>
 <div id="profileBox"></div>
 </div>
 <div class="card"><h3>Message (between profiles on this device)</h3><label>To</label><select id="msgTo"></select><div id="msgList" style="margin:10px 0"></div>
@@ -725,8 +725,8 @@ $("msgSend").onclick=()=>{const to=$("msgTo").value,t=$("msgText").value.trim();
 /* Firebase free server (Google / Email login) + local account fallback.
    Paste the web config from Firebase console > Project settings > Your apps > Web.
    apiKey is not a secret; security comes from Firestore Rules + Auth settings.
-   While the config is empty, no fake login is shown. */
-const firebaseConfig={apiKey:"",authDomain:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""};
+   Project: gopal-ai (Firebase Spark free plan). */
+const firebaseConfig={apiKey:"AIzaSyAMdotBSLE2HceGdokOBYWPTJue2nkIaKU",authDomain:"gopal-ai.firebaseapp.com",projectId:"gopal-ai",storageBucket:"gopal-ai.firebasestorage.app",messagingSenderId:"45421746569",appId:"1:45421746569:web:07248b5fa3517e3926a958"};
 let fbState=null,fbLoading=null;
 function fbErr(e){const c=(e&&e.code)||"";
  if(c.includes("invalid-credential")||c.includes("wrong-password")||c.includes("user-not-found"))return "Email or password does not match.";
