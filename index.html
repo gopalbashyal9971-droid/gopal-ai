@@ -111,6 +111,16 @@ body.auth-locked{padding-bottom:0;background:radial-gradient(700px 420px at 50% 
 .auth-foot{text-align:center;color:var(--muted);font-size:11.5px;margin:18px 0 0;opacity:.8}
 .auth-accts{margin-top:10px}
 @media(max-width:420px){.auth-card{padding:26px 20px 20px;border-radius:22px}}
+.setup-photo{width:76px;height:76px;border-radius:50%;object-fit:cover;display:block;margin:4px auto 6px;border:2px solid var(--accent)}
+.setup-title{text-align:center;font-size:18px;font-weight:800;margin:6px 0 2px}
+.setup-sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 6px}
+.perm-title{font-size:12.5px;font-weight:700;color:var(--muted);margin:18px 0 4px;text-transform:uppercase;letter-spacing:.06em}
+.perm-row{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer;font-size:14px}
+.perm-row input{width:20px;height:20px;flex:0 0 20px;accent-color:var(--accent)}
+.perm-row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.profile-head{display:flex;align-items:center;gap:14px}
+.profile-head img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--accent)}
+.auth-checking{text-align:center;color:var(--muted);font-size:14px;padding:14px 0 4px}
 </style>
 </head>
 <body class="auth-locked">
@@ -154,6 +164,22 @@ body.auth-locked{padding-bottom:0;background:radial-gradient(700px 420px at 50% 
     <button type="button" id="forgotBtn">Reset password</button>
     <div style="text-align:center"><button type="button" class="link-btn" id="forgotBack">Back to login</button></div>
     <p class="small">No recovery code? It was shown when the account was created. Without it, this local account cannot be reset — create a new account.</p>
+  </div>
+  <div class="auth-form" id="authSetupForm" style="display:none">
+    <img class="setup-photo" id="setupPhoto" alt="Profile photo" style="display:none">
+    <p class="setup-title">Create your profile</p>
+    <p class="setup-sub" id="setupEmail"></p>
+    <label for="setupName">Your name</label>
+    <input id="setupName" autocomplete="name" maxlength="40" placeholder="Your name">
+    <label for="setupId">User ID (without @)</label>
+    <input id="setupId" maxlength="24" placeholder="e.g. gopalbashyal99" autocomplete="off">
+    <label for="setupBio">Bio (optional)</label>
+    <input id="setupBio" maxlength="120" placeholder="e.g. NEPSE learner">
+    <p class="perm-title">Permissions</p>
+    <label class="perm-row"><input type="checkbox" id="permPublic" checked><span>Show my profile<small>Other users can see my name, photo and @ID</small></span></label>
+    <label class="perm-row"><input type="checkbox" id="permMsg" checked><span>Allow messages<small>Other users can send me messages</small></span></label>
+    <label class="perm-row"><input type="checkbox" id="permNotif"><span>Price alert notifications<small>Browser will ask for notification permission</small></span></label>
+    <button type="button" id="setupSaveBtn">Save profile &amp; enter</button>
   </div>
   <div class="recovery-box" id="recoveryBox" style="display:none">
     <p class="small">Save your recovery code. You need it if you forget your password. It is shown only once.</p>
@@ -705,11 +731,11 @@ let curId="";let msgs=[];try{msgs=JSON.parse(localStorage.getItem("gt_msgs")||"[
 function saveP(){try{localStorage.setItem("gt_profiles",JSON.stringify(profiles));localStorage.setItem("gt_msgs",JSON.stringify(msgs));}catch(e){}}
 async function hashPass(t){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("gtown:"+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}catch(e){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return "x"+h;}}
 function authErr(t){$("authErr").textContent=t||"";}
-function enterApp(id){curId=id;try{sessionStorage.setItem("gt_session",id);}catch(e){}document.body.classList.remove("auth-locked");authErr("");renderProfile();}
-function showAuth(){curId="";try{sessionStorage.removeItem("gt_session");}catch(e){}document.body.classList.add("auth-locked");renderAuthAccts();}
+function enterApp(id){curId=id;try{localStorage.setItem("gt_session",id);sessionStorage.setItem("gt_session",id);}catch(e){}document.body.classList.remove("auth-locked");authErr("");renderProfile();}
+function showAuth(){curId="";pendingSetup=null;try{localStorage.removeItem("gt_session");sessionStorage.removeItem("gt_session");}catch(e){}document.body.classList.add("auth-locked");$("authSetupForm").style.display="none";authMode(false);renderAuthAccts();}
 function renderAuthAccts(){$("authAccts").innerHTML=profiles.map(p=>'<button type="button" class="secondary" data-acct="'+esc(p.id)+'">'+esc(p.name)+' @'+esc(p.id)+'</button>').join("");
  document.querySelectorAll("[data-acct]").forEach(b=>b.onclick=()=>{$("loginId").value=b.dataset.acct;$("loginPass").focus();});}
-function authMode(create){$("authLoginForm").style.display=create?"none":"";$("authCreateForm").style.display=create?"":"none";
+function authMode(create){$("authLoginForm").style.display=create?"none":"";$("authCreateForm").style.display=create?"":"none";$("authSetupForm").style.display="none";$("authForgotForm").style.display="none";
  $("authTabLogin").className=create?"secondary":"";$("authTabCreate").className=create?"":"secondary";authErr("");}
 $("authTabLogin").onclick=()=>authMode(false);
 $("authTabCreate").onclick=()=>authMode(true);
@@ -718,19 +744,19 @@ $("createBtn").onclick=async()=>{const name=$("caName").value.trim(),contact=$("
  if(contact.includes("@")&&firebaseConfig.apiKey){if(pass.length<6)return authErr("Email password must be at least 6 characters.");
   try{const fb=await fbInit();const res=await fb.createUserWithEmailAndPassword(fb.auth,contact,pass);
    try{await fb.updateProfile(res.user,{displayName:name});}catch(e){}
-   await fbMirror(res.user,name,id);toast("Account created: @"+curId);return;}
+   await fbMirror(res.user,name,id);return;}
   catch(e){return authErr(fbErr(e));}}
  if(pass.length<4)return authErr("Password must be at least 4 characters.");
  if(profiles.some(p=>p.id===id))return authErr("This ID exists — please log in.");
  if(profiles.some(p=>p.contact.toLowerCase()===contact.toLowerCase()))return authErr("This number/email exists — please log in.");
- const code=makeRecovery();profiles.push({name,contact,id,pass:await hashPass(pass),recovery:await hashPass(code)});saveP();
+ const code=makeRecovery();profiles.push({name,contact,id,pass:await hashPass(pass),recovery:await hashPass(code),setupDone:true,permissions:{public:true,messages:true,notifications:false}});saveP();
  $("authLoginForm").style.display="none";$("authCreateForm").style.display="none";$("recoveryCode").textContent=code;$("recoveryBox").style.display="block";
  $("recoveryDone").onclick=()=>{$("recoveryBox").style.display="none";enterApp(id);toast("Account created: @"+id);};};
 $("loginBtn").onclick=async()=>{const who=$("loginId").value.trim().toLowerCase().replace(/^@/,""),pass=$("loginPass").value;
  if(!who||!pass)return authErr("Enter your ID and password.");
  if(who.includes("@")&&firebaseConfig.apiKey){
   try{const fb=await fbInit();const res=await fb.signInWithEmailAndPassword(fb.auth,who,pass);
-   await fbMirror(res.user);toast("Welcome, "+(res.user.displayName||""));return;}
+   await fbMirror(res.user);return;}
   catch(e){if(!profiles.some(x=>x.contact.toLowerCase()===who))return authErr(fbErr(e));}}
  const p=profiles.find(x=>x.id===who||x.contact.toLowerCase()===who);
  if(!p)return authErr("Account not found — please create an account.");
@@ -739,13 +765,53 @@ $("loginBtn").onclick=async()=>{const who=$("loginId").value.trim().toLowerCase(
  enterApp(p.id);toast("Welcome, "+p.name);};
 [$("loginPass"),$("caPass")].forEach(el=>el.addEventListener("keydown",e=>{if(e.key==="Enter")(el.id==="loginPass"?$("loginBtn"):$("createBtn")).click();}));
 try{$("authLogo").src=document.querySelector("header .logo img").src;}catch(e){}
+function permOf(cur){const p=(cur&&cur.permissions)||{};return{public:p.public!==false,messages:p.messages!==false,notifications:!!p.notifications};}
 function renderProfile(){const cur=profiles.find(p=>p.id===curId);
- $("profileBox").innerHTML=cur?'<p><b>'+esc(cur.name)+'</b> @'+esc(cur.id)+'<br><span class="small">'+esc(cur.contact)+'</span></p><div class="row" style="margin-top:10px"><button type="button" class="secondary" id="logoutBtn">Logout</button></div>':'<p class="small">Please log in.</p>';
+ if(!cur){$("profileBox").innerHTML='<p class="small">Please log in.</p>';}
+ else{const pm=permOf(cur);
+  $("profileBox").innerHTML=
+  '<div class="profile-head">'+(cur.photo?'<img src="'+esc(cur.photo)+'" alt="Profile photo">':'')
+  +'<div><p style="margin:0"><b>'+esc(cur.name)+'</b> @'+esc(cur.id)+'</p>'
+  +(cur.bio?'<p class="small" style="margin:3px 0 0">'+esc(cur.bio)+'</p>':'')
+  +'<p class="small" style="margin:3px 0 0">'+esc(cur.contact)+'</p></div></div>'
+  +'<label for="pfName">Name</label><input id="pfName" maxlength="40" value="'+esc(cur.name)+'">'
+  +'<label for="pfId">User ID (without @)</label><input id="pfId" maxlength="24" value="'+esc(cur.id)+'">'
+  +'<label for="pfBio">Bio</label><input id="pfBio" maxlength="120" value="'+esc(cur.bio||"")+'" placeholder="e.g. NEPSE learner">'
+  +'<p class="perm-title">Permissions</p>'
+  +'<label class="perm-row"><input type="checkbox" id="pfPublic"'+(pm.public?" checked":"")+'><span>Show my profile<small>Other users can see my name, photo and @ID</small></span></label>'
+  +'<label class="perm-row"><input type="checkbox" id="pfMsg"'+(pm.messages?" checked":"")+'><span>Allow messages<small>Other users can send me messages</small></span></label>'
+  +'<label class="perm-row"><input type="checkbox" id="pfNotif"'+(pm.notifications?" checked":"")+'><span>Price alert notifications<small>Browser notification permission</small></span></label>'
+  +'<div class="row" style="margin-top:14px"><button type="button" id="profileSaveBtn">Save profile</button>'
+  +'<button type="button" class="secondary" id="passkeySetupBtn">Set up passkey</button>'
+  +'<button type="button" class="secondary" id="recoveryNewBtn">New recovery code</button>'
+  +'<button type="button" class="secondary" id="logoutBtn">Logout</button></div>'
+  +'<p class="small" id="profileNote" style="margin-top:10px"></p>';
+  $("profileSaveBtn").onclick=saveProfileEdit;
+ }
  const lo=$("logoutBtn");if(lo)lo.onclick=async()=>{try{if(fbState)await fbState.signOut(fbState.auth);}catch(e){}showAuth();toast("Logged out.");};
  const pk=$("passkeySetupBtn");if(pk)pk.onclick=setupPasskey;
  const rc=$("recoveryNewBtn");if(rc)rc.onclick=async()=>{const c=profiles.find(x=>x.id===curId);if(!c)return;const code=makeRecovery();c.recovery=await hashPass(code);saveP();$("profileNote").innerHTML="New recovery code (save it now, shown once): <b>"+code+"</b>";};
- $("msgTo").innerHTML=profiles.filter(p=>p.id!==curId).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' @'+esc(p.id)+'</option>').join("")||'<option value="">No other profile</option>';
+ $("msgTo").innerHTML=profiles.filter(p=>p.id!==curId&&permOf(p).messages).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' @'+esc(p.id)+'</option>').join("")||'<option value="">No other profile</option>';
  renderMsgs();}
+async function askNotifPermission(){try{if("Notification" in window&&Notification.permission==="default")await Notification.requestPermission();}catch(e){}}
+async function idTakenOnServer(id,myUid){try{const fb=fbState;if(!fb||!myUid)return false;
+ const q=fb.query(fb.collection(fb.db,"profiles"),fb.where("id","==",id),fb.limit(5));
+ const snap=await fb.getDocs(q);let taken=false;
+ snap.forEach(d=>{if(d.id!==myUid)taken=true;});return taken;}catch(e){return false;}}
+async function saveProfileEdit(){const cur=profiles.find(p=>p.id===curId);if(!cur)return;
+ const name=$("pfName").value.trim(),id=$("pfId").value.trim().toLowerCase().replace(/^@/,"").replace(/[^a-z0-9_.]/g,""),bio=$("pfBio").value.trim();
+ if(!name)return toast("Enter your name.");
+ if(id.length<3)return toast("User ID must be at least 3 characters.");
+ if(profiles.some(x=>x.id===id&&x!==cur))return toast("This ID is taken on this device — choose another.");
+ if(await idTakenOnServer(id,cur.firebaseUid))return toast("This ID is taken — choose another.");
+ const oldId=cur.id;cur.name=name;cur.id=id;cur.bio=bio;cur.setupDone=true;
+ cur.permissions={public:$("pfPublic").checked,messages:$("pfMsg").checked,notifications:$("pfNotif").checked};
+ if(oldId!==id){msgs.forEach(m=>{if(m.from===oldId)m.from=id;if(m.to===oldId)m.to=id;});}
+ saveP();if(cur.permissions.notifications)askNotifPermission();
+ try{const fb=fbState;if(fb&&cur.firebaseUid)await fb.setDoc(fb.doc(fb.db,"profiles",cur.firebaseUid),
+  {uid:cur.firebaseUid,name:cur.name,id:cur.id,bio:cur.bio,photo:cur.photo||"",email:cur.contact,
+   permissions:cur.permissions,setupDone:true,updatedAt:fb.serverTimestamp()},{merge:true});}catch(e){}
+ enterApp(id);toast("Profile saved: @"+id);}
 function renderMsgs(){const to=$("msgTo").value;const list=msgs.filter(m=>(m.from===curId&&m.to===to)||(m.from===to&&m.to===curId));
  $("msgList").innerHTML=list.map(m=>'<div class="msg'+(m.from===curId?' me':'')+'">'+esc(m.text)+'</div>').join("")||'<p class="small">No messages yet.</p>';}
 $("msgTo").onchange=renderMsgs;
@@ -777,33 +843,87 @@ async function fbInit(){
   const [appM,authM,fsM]=await Promise.all([import(v+"firebase-app.js"),import(v+"firebase-auth.js"),import(v+"firebase-firestore.js")]);
   const app=appM.initializeApp(firebaseConfig);
   fbState={auth:authM.getAuth(app),db:fsM.getFirestore(app),...authM,...fsM};
-  try{const r=await fbState.getRedirectResult(fbState.auth);
-   if(r&&r.user)await fbMirror(r.user);}catch(e){authErr(fbErr(e));}
+  try{await fbState.setPersistence(fbState.auth,fbState.browserLocalPersistence);}catch(e){}
   fbState.onAuthStateChanged(fbState.auth,u=>{if(u&&document.body.classList.contains("auth-locked"))fbMirror(u);});
+  try{const r=await fbState.getRedirectResult(fbState.auth);
+   if(r&&r.user){try{localStorage.removeItem("gt_redirect_pending");}catch(e){}await fbMirror(r.user);}
+   else{let pend="";try{pend=localStorage.getItem("gt_redirect_pending")||"";}catch(e){}
+    if(pend&&!fbState.auth.currentUser){try{localStorage.removeItem("gt_redirect_pending");}catch(e){}
+     authErr("Login did not finish in this browser. Please tap Continue with Google again.");}}}catch(e){authErr(fbErr(e));}
   return fbState;})();
  try{return await fbLoading;}catch(e){fbLoading=null;throw e;}}
+let pendingSetup=null,mirroring=false;
 async function fbMirror(user,nameOverride,idOverride){
+ if(mirroring)return;mirroring=true;
+ try{
  const email=(user.email||"").toLowerCase();
+ let server=null;
+ try{const fb=fbState;if(fb){const snap=await fb.getDoc(fb.doc(fb.db,"profiles",user.uid));
+  if(snap.exists())server=snap.data();}}catch(e){}
  let pr=profiles.find(x=>x.firebaseUid===user.uid)||(email?profiles.find(x=>x.contact.toLowerCase()===email):null);
- if(!pr){let base=(idOverride||(email?email.split("@")[0]:"user")).toLowerCase().replace(/[^a-z0-9_.]/g,"")||"user";
+ if(!pr){let base=(idOverride||(server&&server.id)||(email?email.split("@")[0]:"user")).toLowerCase().replace(/[^a-z0-9_.]/g,"")||"user";
   let id=base,n=1;while(profiles.some(x=>x.id===id))id=base+(++n);
-  pr={name:nameOverride||user.displayName||"User",contact:email||user.uid,id,firebaseUid:user.uid};
+  pr={name:nameOverride||(server&&server.name)||user.displayName||"User",contact:email||user.uid,id,firebaseUid:user.uid};
   profiles.push(pr);}
- pr.firebaseUid=user.uid;if(nameOverride)pr.name=nameOverride;
- if(email)pr.contact=email;saveP();
- try{const fb=fbState;if(fb)await fb.setDoc(fb.doc(fb.db,"profiles",user.uid),
-  {uid:user.uid,name:pr.name,email:email,photo:user.photoURL||"",
-   provider:(user.providerData[0]&&user.providerData[0].providerId)||"password",
-   updatedAt:fb.serverTimestamp()},{merge:true});}catch(e){}
- enterApp(pr.id);}
+ pr.firebaseUid=user.uid;
+ if(nameOverride)pr.name=nameOverride;
+ if(email)pr.contact=email;
+ if(user.photoURL)pr.photo=user.photoURL;
+ if(server){if(server.id&&!profiles.some(x=>x!==pr&&x.id===server.id))pr.id=server.id;
+  if(server.name&&!nameOverride)pr.name=server.name;
+  if(server.bio)pr.bio=server.bio;
+  if(server.photo&&!pr.photo)pr.photo=server.photo;
+  if(server.permissions)pr.permissions=server.permissions;
+  if(server.setupDone)pr.setupDone=true;}
+ saveP();
+ if(pr.setupDone){pendingSetup=null;enterApp(pr.id);return;}
+ pendingSetup={uid:user.uid,profile:pr};
+ showSetup(pr,email);
+ }finally{mirroring=false;}}
+function showSetup(pr,email){
+ document.body.classList.add("auth-locked");
+ $("authLoginForm").style.display="none";$("authCreateForm").style.display="none";$("authForgotForm").style.display="none";
+ $("authSetupForm").style.display="";authErr("");
+ const ph=$("setupPhoto");
+ if(pr.photo){ph.src=pr.photo;ph.style.display="block";}else ph.style.display="none";
+ $("setupEmail").textContent=email?("Logged in as "+email):"Logged in";
+ $("setupName").value=pr.name&&pr.name!=="User"?pr.name:"";
+ $("setupId").value=pr.id||"";
+ $("setupBio").value=pr.bio||"";
+ const pm=permOf(pr);
+ $("permPublic").checked=pm.public;$("permMsg").checked=pm.messages;$("permNotif").checked=pm.notifications;
+ window.scrollTo({top:0});}
+$("setupSaveBtn").onclick=async()=>{
+ if(!pendingSetup)return authErr("Please log in again.");
+ const pr=pendingSetup.profile;
+ const name=$("setupName").value.trim(),id=$("setupId").value.trim().toLowerCase().replace(/^@/,"").replace(/[^a-z0-9_.]/g,""),bio=$("setupBio").value.trim();
+ if(!name)return authErr("Enter your name.");
+ if(id.length<3)return authErr("User ID must be at least 3 characters (letters, numbers, . or _).");
+ if(profiles.some(x=>x.id===id&&x!==pr))return authErr("This ID is taken on this device — choose another.");
+ if(await idTakenOnServer(id,pendingSetup.uid))return authErr("This ID is taken — choose another.");
+ pr.name=name;pr.id=id;pr.bio=bio;pr.setupDone=true;
+ pr.permissions={public:$("permPublic").checked,messages:$("permMsg").checked,notifications:$("permNotif").checked};
+ saveP();if(pr.permissions.notifications)askNotifPermission();
+ try{const fb=fbState;if(fb)await fb.setDoc(fb.doc(fb.db,"profiles",pendingSetup.uid),
+  {uid:pendingSetup.uid,name:pr.name,id:pr.id,bio:pr.bio,photo:pr.photo||"",email:pr.contact,
+   permissions:pr.permissions,setupDone:true,updatedAt:fb.serverTimestamp()},{merge:true});}catch(e){}
+ pendingSetup=null;$("authSetupForm").style.display="none";
+ enterApp(id);toast("Welcome, "+name+" @"+id);};
 async function socialLogin(kind){
  if(!firebaseConfig.apiKey)return authErr(kind+" login setup is pending — Firebase config is not added yet, so no fake login is shown. Please use a local account below.");
+ authErr("Opening "+kind+" login…");
  try{const fb=await fbInit();
   const provider=kind==="Google"?new fb.GoogleAuthProvider():new fb.FacebookAuthProvider();
   if(kind==="Facebook")provider.addScope("email");
-  if(Math.min(screen.width,innerWidth)<640){await fb.signInWithRedirect(fb.auth,provider);return;}
-  const res=await fb.signInWithPopup(fb.auth,provider);
-  await fbMirror(res.user);toast("Welcome, "+(res.user.displayName||""));}
+  /* Popup first on every device: redirect login loses the result when the
+     site domain (github.io) differs from the Firebase auth domain. */
+  try{const res=await fb.signInWithPopup(fb.auth,provider);
+   await fbMirror(res.user);}
+  catch(e){const c=(e&&e.code)||"";
+   if(c.includes("popup-blocked")||c.includes("operation-not-supported")){
+    try{localStorage.setItem("gt_redirect_pending",kind);}catch(err){}
+    await fb.signInWithRedirect(fb.auth,provider);return;}
+   throw e;}}
  catch(e){authErr(fbErr(e));}}
 /* Social / forgot / passkey */
 function makeRecovery(){const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let r="";const b=new Uint8Array(8);crypto.getRandomValues(b);b.forEach(x=>r+=a[x%a.length]);return "GT-"+r.slice(0,4)+"-"+r.slice(4);}
@@ -837,7 +957,7 @@ async function setupPasskey(){const cur=profiles.find(x=>x.id===curId);if(!cur)r
   authenticatorSelection:{residentKey:"preferred",userVerification:"preferred"},attestation:"none"}});
   cur.passkeyId=b64u(cred.rawId);saveP();renderProfile();toast("Passkey is on for this device.");}
  catch(e){$("profileNote").textContent="Passkey setup was cancelled or failed. Password login still works.";}}
-(function(){let sid="";try{sid=sessionStorage.getItem("gt_session")||"";}catch(e){}
+(function(){let sid="";try{sid=localStorage.getItem("gt_session")||sessionStorage.getItem("gt_session")||"";}catch(e){}
  if(sid&&profiles.some(p=>p.id===sid))enterApp(sid);else{authMode(profiles.length===0);renderAuthAccts();}})();
 </script>
 </body>
